@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Honey Babies</title>
+<style>
+:root{--bg:#fdf3e7;--card:#fffaf3;--ink:#6b5b5b;--line:#ecd9c6;--pink:#f7c6d0;--mint:#c9ead8;--butter:#fbe7a1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2d2733;--card:#3a3341;--ink:#f3e8e2;--line:#51465a}}
+:root[data-theme="dark"]{--bg:#2d2733;--card:#3a3341;--ink:#f3e8e2;--line:#51465a}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+[hidden]{display:none!important}
+body{margin:0;height:100%;display:flex;flex-direction:column;overflow:hidden;background:#cbe9c0;color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif}
+#ob{position:fixed;top:calc(6px + env(safe-area-inset-top,0px));right:8px;z-index:4;box-shadow:0 2px 0 var(--line)}
+#msg{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:88%;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 12px;font-size:13px;text-align:center;z-index:10;pointer-events:none;opacity:0;transition:opacity .3s}
+#hud{position:fixed;top:calc(40px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:6px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:2px 12px;font-size:16px;font-weight:bold;pointer-events:none;white-space:nowrap;box-shadow:0 2px 0 var(--line)}
+#hud svg{width:18px;height:18px;flex:none}
+#area{flex:1;min-height:0;margin-top:86px;display:flex;align-items:center;justify-content:center}
+canvas{display:block;image-rendering:pixelated;cursor:pointer}
+button{font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:7px 12px;cursor:pointer;font-weight:bold;font-size:13px}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid #b79be0}
+button.on{background:var(--pink);color:#6b4b52}
+#pop{position:fixed;inset:0;background:rgba(70,50,60,.4);display:flex;align-items:center;justify-content:center;padding:12px;padding-top:calc(78px + env(safe-area-inset-top,0px));z-index:5}
+#sheet{background:var(--bg);width:100%;max-width:420px;max-height:85%;overflow:auto;border-radius:18px;border:3px solid var(--line);padding:12px}
+h2{font-size:17px;margin:0 0 8px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:9px 10px;margin-bottom:8px}
+.card b{display:block}.card small{display:block;opacity:.85;font-size:12px;margin-top:2px}
+.r{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#sheet[data-tab]{color:#6b5b5b}
+#sheet[data-tab=stock]{--tint:#fff4c8;--tdk:#f0d57a;background:var(--tint);border-color:var(--tdk)}
+#sheet[data-tab=clients]{--tint:#fde3ec;--tdk:#f2b3c6;background:var(--tint);border-color:var(--tdk)}
+#sheet[data-tab=orders]{--tint:#dcf3e6;--tdk:#a9dcc0;background:var(--tint);border-color:var(--tdk)}
+.mtabs{display:flex;gap:6px;align-items:center;margin-bottom:12px}
+.mt{flex:1;position:relative;color:#6b5b5b;opacity:.6}
+.mt.on{opacity:1;transform:translateY(-2px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.mt[data-g=stock]{background:#f7d56b;border-color:#e6c04f}
+.mt[data-g=clients]{background:#f7a8be;border-color:#e68fa8}
+.mt[data-g=orders]{background:#8fd4ae;border-color:#6fbf93}
+.bd{position:absolute;top:-7px;right:-4px;background:#fff;border-radius:10px;font-size:11px;padding:0 6px;color:#6b5b5b;box-shadow:0 1px 0 rgba(0,0,0,.15)}
+.xb{flex:none;width:36px;padding:6px 0;background:#fff;opacity:1;border-color:var(--tdk)}
+.coin{display:flex;align-items:center;justify-content:center;gap:10px;font-size:30px;font-weight:bold;background:rgba(255,255,255,.7);border-radius:18px;padding:10px;margin-bottom:12px}
+.coin svg{width:30px;height:30px;animation:bump .4s}
+@keyframes bump{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.jars{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:12px 8px}
+.jar{background:rgba(255,255,255,.7);border:2px solid var(--tdk);border-radius:16px;padding:10px 4px 6px;text-align:center;position:relative;font-size:11px;font-weight:bold;color:#6b5b5b}
+.jar svg{width:40px;height:48px;display:block;margin:0 auto 3px}
+.jar .n{position:absolute;top:-7px;right:-3px;background:var(--tdk);border-radius:12px;padding:1px 8px;font-size:12px}
+.jar.on{background:#fff;transform:translateY(-4px);box-shadow:0 4px 0 var(--tdk);animation:wig .4s}
+@keyframes wig{0%,100%{rotate:0deg}30%{rotate:-6deg}70%{rotate:6deg}}
+.sellbar{display:flex;gap:8px;margin-top:12px}
+.sellbar button{flex:1;background:#f7d56b;border-color:#e6c04f;color:#6b5b5b}
+.row2{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.7);border-radius:16px;padding:8px 10px;margin-bottom:8px}
+.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff;flex:none;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.grow{flex:1;min-width:0}.grow b{display:block;font-size:14px}.grow small{display:block;font-size:11px;opacity:.8}
+.tag{font-size:11px;border-radius:10px;padding:3px 9px;background:#fff;color:#6b5b5b;font-weight:bold}
+.jw{position:relative;width:34px;flex:none}.jw svg{width:34px;height:41px;display:block}
+.q{position:absolute;bottom:-3px;right:-8px;background:#fff;border-radius:10px;font-size:11px;padding:0 5px;font-weight:bold;box-shadow:0 1px 0 rgba(0,0,0,.15)}
+.pay{display:flex;align-items:center;gap:4px;font-weight:bold;font-size:13px}.pay svg{width:13px;height:13px}
+.tbw{display:flex;align-items:center;gap:5px;margin-top:4px}
+.tb{flex:1;height:5px;border-radius:3px;background:rgba(0,0,0,.08);overflow:hidden}.tb>span{display:block;height:100%;background:#f28ba5;width:100%}
+.dl{background:#8fd4ae;border-color:#6fbf93;color:#3f5f4e}
+.empty{text-align:center;opacity:.75;font-size:13px;padding:14px 6px}.empty svg{width:40px;height:48px;display:block;margin:0 auto 6px}
+#qb{position:fixed;top:calc(6px + env(safe-area-inset-top,0px));left:8px;z-index:4;box-shadow:0 2px 0 var(--line)}
+#sheet[data-tab=reviews]{--tint:#efe6fb;--tdk:#cdb8ee;background:var(--tint);border-color:var(--tdk)}
+#sheet[data-tab=qc]{--tint:#e4f1fb;--tdk:#a9cbe8;background:var(--tint);border-color:var(--tdk);max-width:520px;color:#6b5b5b}
+#sheet[data-tab=loyal]{--tint:#fff0c8;--tdk:#f2c94c;background:var(--tint);border-color:var(--tdk);overflow:hidden;position:relative;color:#6b5b5b}
+.mt{font-size:12px;padding:8px 2px}
+.mt[data-g=reviews]{background:#c9b3ee;border-color:#b79be0}
+.ttl{flex:1;font-weight:bold;font-size:15px}
+.qp{font-weight:bold;display:block;font-size:11px}.qp[data-l=g]{color:#3f8a5a}.qp[data-l=y]{color:#a87c12}.qp[data-l=r]{color:#c0556f}
+.dts{display:flex;gap:4px;margin-top:3px}.dt{width:10px;height:10px;border-radius:50%;background:#ead9d9}.dt.on{background:#f28ba5}
+.tag.bad{background:#f7b3b3}.tag.gold{background:#ffe08a}
+.sm{padding:5px 8px;font-size:12px;background:#fff;border-color:var(--tdk)}.mk{display:flex;flex-direction:column;gap:4px}
+.sm2,.qlink{flex:1;background:#fff;border-color:var(--tdk);color:#6b5b5b;font-size:12px}
+.hist{background:rgba(255,255,255,.7);border-radius:16px;padding:8px 10px;margin-bottom:8px}
+.hr{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:bold;margin:2px 0}
+.hb{flex:1;height:8px;background:rgba(0,0,0,.08);border-radius:4px;overflow:hidden}.hb span{display:block;height:100%;background:#f2b84b}
+.coin.rv .big{font-size:34px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.qc{width:54px;padding:6px 2px;background:rgba(255,255,255,.7);text-align:center}.qc svg{width:24px;height:29px;display:block;margin:0 auto}
+.qc.on{background:#fff;box-shadow:0 3px 0 var(--tdk);transform:translateY(-2px)}
+.bj{width:190px;margin:10px auto;position:relative}
+.bj .lid{height:18px;width:110px;margin:0 auto;background:#d9aa78;border-radius:8px 8px 3px 3px;border:2px solid #b58757}
+.bj .bd2{position:relative;height:210px;border-radius:26px 26px 22px 22px;border:3px solid rgba(255,255,255,.9);overflow:hidden;box-shadow:inset -10px 0 0 rgba(0,0,0,.06),inset 8px 0 0 rgba(255,255,255,.35)}
+.cloud{position:absolute;inset:0;background:#fff8e6;opacity:.5;pointer-events:none}
+.bug,.wax{position:absolute;padding:0;border:0;transform:translate(-50%,-50%);cursor:pointer}
+.bug{width:12px;height:9px;border-radius:50%;background:#3b2f2f}
+.bug::before{content:'';position:absolute;left:2px;top:-3px;width:8px;height:4px;border-radius:50%;background:rgba(255,255,255,.65)}
+.wax{width:22px;height:14px;border-radius:50% 50% 45% 45%;background:#fff6d6;border:2px solid #f3e2a6}
+.bug::after,.wax::after{content:'';position:absolute;inset:-9px}
+.qm{display:flex;align-items:center;gap:10px;margin:6px 0}.bigp{font-size:26px;font-weight:bold;min-width:70px}.lbl{min-width:70px;font-size:12px}
+.qbar{position:relative;flex:1;height:12px;border-radius:7px;background:rgba(0,0,0,.08);overflow:hidden}.qbar i{display:block;height:100%;width:0;background:#8fd4ae;transition:width .4s}
+.tags{display:flex;gap:6px;justify-content:center;margin:6px 0}
+.lyl{text-align:center;position:relative;padding:8px 0}
+.lyl .av.big{width:84px;height:84px;font-size:38px;margin:6px auto 8px;animation:bnc 1s ease-in-out infinite}
+@keyframes bnc{50%{transform:translateY(-8px) scale(1.06)}}
+.lyl h2{font-size:22px;margin:4px 0}.bigtxt{font-size:18px;font-weight:bold;margin:4px 0 10px}
+.hts{display:flex;gap:8px;justify-content:center;margin:8px 0}.hts span{animation:hp .5s both}.hts svg{width:42px;height:36px}
+@keyframes hp{0%{transform:scale(0) rotate(-30deg)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
+.conf i{position:absolute;top:-10px;width:8px;height:8px;animation:fall 2.4s linear infinite}
+@keyframes fall{to{transform:translateY(380px) rotate(360deg)}}
+#pb{position:fixed;top:calc(6px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:4;box-shadow:0 2px 0 var(--line)}
+#sheet[data-tab=pause]{--tint:#e9f1ff;--tdk:#b5cdf0;background:var(--tint);border-color:var(--tdk);max-width:320px;color:#6b5b5b}
+#sheet[data-tab=pause] h2{text-align:center;font-size:20px}
+.stack{display:flex;flex-direction:column;gap:10px;margin-top:8px}.stack button{width:100%;font-size:16px;padding:12px;text-align:center}
+.yb{background:#f7d56b;border-color:#e6c04f;color:#6b5b5b}.pk2{background:#f7a8be;border-color:#e68fa8;color:#6b4b52}.bad2{background:#f28ba5;border-color:#e0708c;color:#fff}
+#start{position:fixed;inset:0;z-index:20;background:linear-gradient(#cfe9f7,#eef7f1 55%,#cbe9c0);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;box-sizing:border-box;overflow:hidden;color:#6b5b5b}
+#start[hidden]{display:none}
+#ttl2{font-size:clamp(34px,9vw,56px);font-weight:bold;color:#fff;text-shadow:0 3px 0 #e8b64a,0 6px 0 rgba(120,90,60,.25),-2px 0 0 #e8b64a,2px 0 0 #e8b64a;letter-spacing:1px;display:flex}
+#ttl2 span{display:inline-block;animation:tb 1.6s ease-in-out infinite}#ttl2 .sp{width:14px}
+@keyframes tb{0%,55%,100%{transform:translateY(0)}28%{transform:translateY(-9px)}}
+#sc{height:min(48vh,86vw);width:auto;image-rendering:pixelated;border-radius:20px;border:4px solid rgba(255,255,255,.8);box-shadow:0 6px 0 rgba(120,150,110,.3)}
+.sbtn{font-size:22px;padding:12px 44px;border-radius:24px;background:#8fd4ae;border:3px solid #6fbf93;color:#3f5f4e;box-shadow:0 5px 0 #6fbf93}
+.sbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #6fbf93}
+.sbtn.alt{background:#fff;border-color:#e6d7c6;box-shadow:0 4px 0 #e6d7c6;font-size:14px;padding:8px 22px;color:#6b5b5b}
+#ob.ping{animation:ping 1s ease-in-out infinite;background:#8fd4ae;border-color:#6fbf93;color:#3f5f4e}
+@keyframes ping{50%{transform:scale(1.14)}}
+#sheet[data-tab=market]{--tint:#fdebd9;--tdk:#f2c29a;background:var(--tint);border-color:var(--tdk);color:#6b5b5b}
+#sheet[data-tab=candle]{--tint:#fde9d6;--tdk:#f2c4a0;background:var(--tint);border-color:var(--tdk);max-width:520px;color:#6b5b5b}
+.mt{white-space:nowrap}
+.mt[data-g=market]{background:#f7b98e;border-color:#e89d6a}
+.mt[data-g=honey]{background:#9fd0f2;border-color:#7fb8e0}
+.mt[data-g=candle]{background:#f2c4a0;border-color:#e0a77c}
+.grow .qbar{display:block;margin-top:5px;height:8px}
+.sec{font-weight:bold;font-size:13px;margin:12px 2px 6px}
+.candle-prev{text-align:center;margin:8px 0}.candle-prev svg{width:90px;height:110px}
+.fl{animation:flk .5s ease-in-out infinite alternate}@keyframes flk{from{opacity:1}to{opacity:.55}}
+.qcs{padding:6px 10px;background:rgba(255,255,255,.75);border-color:var(--tdk);font-size:12px}
+.qcs.on{background:#fff;box-shadow:0 3px 0 var(--tdk);transform:translateY(-2px)}
+#sheet{animation:popin .22s ease-out}
+@keyframes popin{from{transform:scale(.9) translateY(10px);opacity:0}}
+#sheet[data-tab=hive]{--tint:#fff4c8;--tdk:#f0d57a;background:var(--tint);border-color:var(--tdk);color:#6b5b5b}
+#sheet[data-tab=bed]{--tint:#e6f5dc;--tdk:#b5dba5;background:var(--tint);border-color:var(--tdk);color:#6b5b5b}
+.pt{display:flex;align-items:center;gap:12px;margin-bottom:12px;position:relative}
+.pt h2{margin:0 0 3px;font-size:19px}.pt small{display:block;margin-top:3px;font-size:12px;opacity:.85}
+.pic{width:58px;height:58px;flex:none;background:rgba(255,255,255,.75);border-radius:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 var(--tdk)}
+.pic svg{height:42px;width:auto}
+.bob{animation:bob 1.8s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}
+.sway{animation:sway 2.2s ease-in-out infinite alternate;transform-origin:50% 90%}@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.bees{display:flex;align-items:center;gap:3px;flex-wrap:wrap}.bees small{font-size:12px;font-weight:bold;margin-left:4px}
+.bz{display:inline-block;width:16px;height:14px;animation:hov 1.2s ease-in-out infinite}.bz svg{width:16px;height:14px}
+@keyframes hov{50%{transform:translate(2px,-4px)}}
+.cute{background:rgba(255,255,255,.75);border:2px solid var(--tdk);border-radius:18px;padding:10px 12px;margin-bottom:10px}
+.cute small{display:block;font-size:12px;opacity:.85}
+.ch{font-weight:bold;font-size:13px;margin-bottom:6px;display:flex;align-items:center;gap:6px}.ch svg{height:13px;width:auto}
+.honeycard{display:flex;gap:12px;align-items:center}
+.jarbox{width:50px;height:64px;border:3px solid #fff;border-radius:10px 10px 14px 14px;background:rgba(255,255,255,.55);position:relative;overflow:hidden;flex:none;box-shadow:0 0 0 2px var(--tdk)}
+.jfill{position:absolute;left:0;right:0;bottom:0;height:0;transition:height .7s ease-out}
+.jshine{position:absolute;left:5px;top:6px;width:6px;height:26px;border-radius:4px;background:rgba(255,255,255,.55)}
+.meter{display:block;height:10px;background:rgba(0,0,0,.08);border-radius:6px;overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;border-radius:6px;transition:width .6s}
+.pips{display:inline-flex;gap:4px}.pips i{width:11px;height:11px;border-radius:50%;background:rgba(0,0,0,.1)}.pips i.on{background:var(--c,#f2b84b);box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
+.pips.big i{width:15px;height:15px}
+.fb{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;background:#fff;border-color:var(--tdk);font-size:12px}.fb.on{background:#ffe9a6}
+.cb svg{width:13px;height:13px;vertical-align:-2px;margin-right:3px}
+.face{margin-left:auto;width:44px;height:44px;flex:none;background:rgba(255,255,255,.75);border-radius:50%;box-shadow:0 3px 0 var(--tdk);display:flex;align-items:center;justify-content:center}
+.face svg{display:none;width:28px;height:28px}
+.face[data-l=g] svg:nth-child(1),.face[data-l=y] svg:nth-child(2),.face[data-l=r] svg:nth-child(3){display:block}
+.mrow{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:bold;margin:7px 0}.mrow>span:first-child{width:66px}.mrow .meter{flex:1;margin:0}
+.rain i{position:absolute;top:-8px;width:3px;height:7px;background:#8ec5e8;border-radius:2px;animation:drip 1.1s linear infinite}
+.rain i:nth-child(1){left:12px}.rain i:nth-child(2){left:30px;animation-delay:.4s}.rain i:nth-child(3){left:48px;animation-delay:.8s}
+@keyframes drip{to{transform:translateY(54px);opacity:0}}
+.spark i{position:absolute;width:6px;height:6px;background:#f2d56b;transform:rotate(45deg);animation:tw 1.4s ease-in-out infinite}
+.spark i:nth-child(1){left:2px;top:2px}.spark i:nth-child(2){left:54px;top:8px;animation-delay:.7s}
+@keyframes tw{50%{transform:rotate(45deg) scale(.2);opacity:.3}}
+.duo{display:flex;gap:8px;margin-top:8px}.duo button{flex:1;text-align:center;padding:10px 4px}
+.bw{background:#9fd0f2;border-color:#7fb8e0;color:#35566e}.bf{background:#bfe8c9;border-color:#8fd4ae;color:#3f5f4e}
+.seeds{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.pack{background:#fff;border:2px solid var(--tdk);border-top:10px solid var(--c,#f2b84b);border-radius:16px;padding:8px 6px;text-align:center;font-weight:normal}
+.pack b{display:block;font-size:13px}.pack small{display:block;font-size:11px;opacity:.8}
+.pack .pf{display:block;margin:0 auto 4px;height:34px}.pack .pf svg{height:34px;width:auto}
+.pack .pr{display:inline-flex;align-items:center;gap:3px;margin-top:4px;font-weight:bold;font-size:12px;background:#ffe9a6;border-radius:10px;padding:2px 8px}.pack .pr svg{width:11px;height:11px}
+.pack:active:not(:disabled){transform:scale(.96)}
+.pack.lock{opacity:.7;border:2px dashed var(--tdk);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(255,255,255,.4)}
+.plot{height:70px;margin:4px 0 10px;border:3px dashed var(--tdk);border-radius:16px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.5)}
+.plot svg{height:44px;width:auto}
+.bug,.wax{background:none!important;border:0!important;width:auto!important;height:auto!important;border-radius:0!important;line-height:0}
+.bug::before{display:none}
+.bug svg{animation:wig2 2.4s ease-in-out infinite}.wax svg{animation:wig2 3.2s ease-in-out infinite reverse}
+@keyframes wig2{50%{transform:translateY(1.5px) rotate(4deg)}}
+#sheet:is([data-tab=stock],[data-tab=clients],[data-tab=orders],[data-tab=reviews],[data-tab=market],[data-tab=farms],[data-tab=qc],[data-tab=candle]){height:min(620px,86%)}
+#sheet[data-tab] .mtabs{position:sticky;top:-12px;z-index:3;margin:-12px -12px 12px;padding:12px 12px 6px;background:var(--tint)}
+.sign{display:inline-block;background:#b98152;color:#fff6df;font-weight:bold;font-size:12px;padding:3px 14px;border-radius:9px 9px 0 0;margin-left:12px;border:2px solid #7b5232;border-bottom:0;position:relative;top:2px;z-index:1}
+.cab{background:#a9764a;border:3px solid #7b5232;border-radius:12px;padding:5px 5px 7px;margin-bottom:14px;box-shadow:0 4px 0 rgba(90,55,30,.25)}
+.cab .back{background:repeating-linear-gradient(90deg,#f1ddbd 0 16px,#ebd4b1 16px 17px);border-radius:8px;overflow:hidden}
+.srow{display:flex;align-items:flex-end;min-height:92px;padding-top:12px}
+.cell{width:25%;display:flex;justify-content:center}
+.cell.ghost svg{width:40px;height:48px;opacity:.3;margin-bottom:-2px}
+.si{position:relative;background:none;border:0;padding:0 2px;border-radius:10px;margin-bottom:-3px;transition:transform .15s}
+.si svg{width:46px;height:56px;display:block}
+.si.on{background:none!important;transform:translateY(-7px);filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 2px #ffd36b)}
+.si:active{transform:translateY(-3px)}
+.cnt{position:absolute;top:-6px;right:-6px;background:#fff;color:#6b5b5b;border-radius:9px;font-size:10px;font-weight:bold;padding:0 5px;box-shadow:0 1px 0 rgba(0,0,0,.2);z-index:2}
+.qpill{position:absolute;top:-6px;left:-8px;background:rgba(255,255,255,.92);border-radius:9px;padding:0 4px;box-shadow:0 1px 0 rgba(0,0,0,.2);z-index:2}.qpill .qp{font-size:9px}
+.plank{display:flex;align-items:center;min-height:30px;background:linear-gradient(#dcaa7a 0 3px,#b98152 3px 100%);box-shadow:0 3px 0 rgba(90,55,30,.35);border-radius:0 0 4px 4px}
+.pl{width:25%;display:flex;justify-content:center;padding:2px}
+.tagl{background:#fff6df;border:1px solid #8a5d3d;border-radius:5px;color:#6b4a30;font-size:9.5px;font-weight:bold;line-height:1.1;padding:2px 4px;max-width:100%;text-align:center}
+.tagl.on{background:#ffe08a}.tagl.ghost{background:rgba(255,246,223,.55);border-style:dashed}
+.sellbar.stick{position:sticky;bottom:-12px;margin:10px -12px -12px;padding:10px 12px;background:var(--tint);z-index:3;border-top:2px solid var(--tdk)}
+.warn{display:none;background:#fde3e3;color:#a04050;border-radius:10px;padding:5px 8px;font-size:12px;font-weight:bold;margin-top:6px}
+.wd{width:42px;height:42px;padding:5px;background:rgba(255,255,255,.85);border-color:#a9cf9a;border-radius:12px}.wd svg{width:100%;height:100%;display:block}
+.wd:active{transform:scale(.88) rotate(-8deg)}
+.pot{position:relative;text-align:center;margin:10px 0 6px}.pot svg.ps{width:150px;height:110px}
+.steam{position:absolute;left:50%;top:-4px;width:60px;margin-left:-30px;height:40px}.steam i{position:absolute;bottom:0;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.8);animation:stm 2s ease-out infinite}
+.steam i:nth-child(1){left:8px}.steam i:nth-child(2){left:26px;animation-delay:.6s}.steam i:nth-child(3){left:44px;animation-delay:1.2s}
+@keyframes stm{to{transform:translateY(-30px) scale(1.6);opacity:0}}
+.spoon{position:absolute;left:54%;top:-6px;width:20px;transform-origin:50% 100%;animation:spn .35s}.spoon svg{width:20px;height:36px}
+@keyframes spn{0%{transform:rotate(-30deg)}50%{transform:rotate(30deg)}100%{transform:rotate(0)}}
+.pbar{position:relative;height:28px;border-radius:14px;background:linear-gradient(90deg,#f7b3b3 0 20%,#fbe7a1 20% 38%,#8fd4ae 38% 62%,#fbe7a1 62% 80%,#f7b3b3 80%);border:3px solid #fff;margin:22px 8px 14px;box-shadow:0 2px 0 rgba(0,0,0,.1)}
+#pm{position:absolute;top:-9px;left:0;width:8px;height:40px;background:#6b5b5b;border-radius:4px;transform:translateX(-50%);box-shadow:0 0 0 2px #fff}
+.tilt{transform:rotate(-14deg);transform-origin:70% 80%}
+.pourstream{width:6px;height:34px;margin:-6px auto 0 36%;background:var(--wc,#f6d27a);border-radius:3px;animation:pst .5s linear infinite alternate}
+@keyframes pst{from{opacity:1}to{opacity:.6}}
+.cres{text-align:center}.cres .cc{display:flex;gap:18px;justify-content:center;margin:8px 0}.cres .cc svg{width:70px;height:86px;animation:bob 1.6s ease-in-out infinite}
+.cres h2{font-size:22px;margin:4px 0}
+.sparkles i{position:absolute;width:6px;height:6px;background:#f2d56b;transform:rotate(45deg);animation:tw 1.4s ease-in-out infinite}
+#sheet[data-tab=farms]{--tint:#e6f5dc;--tdk:#b5dba5;background:var(--tint);border-color:var(--tdk);color:#6b5b5b}
+.mt[data-g=farms]{background:#bfe8c9;border-color:#8fd4ae}
+.fsw{width:32px;height:32px;border-radius:10px;border:2px solid #fff;flex:none;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.fli{display:flex;gap:3px;margin-top:3px;align-items:flex-end}.fli svg{height:14px;width:auto}
+.row2.lockd{opacity:.65}
+.fq{font-weight:bold;font-size:13px;letter-spacing:3px;opacity:.55}
+#fn{position:fixed;top:calc(68px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);font-size:11px;font-weight:bold;color:#6b5b5b;opacity:.75;pointer-events:none;z-index:4;white-space:nowrap}
+</style></head><body>
+<button id="ob" data-a="menu">Menu</button>
+<button id="qb" data-a="qc">Workshop</button>
+<button id="pb" data-a="pause">Pause</button>
+<div id="fn"></div>
+<div id="hud" aria-live="off"></div>
+<div id="msg"></div>
+<div id="area"><canvas id="c" aria-label="Your apiary from above. Tap a hive or a flower bed."></canvas></div>
+<div id="start"><div id="ttl2"></div><canvas id="sc" width="160" height="150" aria-label="A cute hive with bees flying around it"></canvas><button class="sbtn" id="play">Play</button><button class="sbtn alt" id="ng" hidden>New game</button></div>
+<div id="pop" hidden><div id="sheet"></div></div>
+<script>
+const F={wild:{n:'Wildflower',p:10,col:'#f0a29a',c:30},clover:{n:'Clover',p:14,col:'#f7c6d8',c:40},sun:{n:'Sunflower',p:18,col:'#f7d154',c:80},lilac:{n:'Lilac',p:24,col:'#d9b8f0',c:120},lav:{n:'Lavender',p:30,col:'#a98fe0',c:180},orange:{n:'Orange blossom',p:40,col:'#ffd0a8',c:260}};
+const NF={
+ apple:['Apple Blossom','#fbe3e8','blossom',48],cherry:['Cherry Blossom','#f7b6cc','blossom',56],peach:['Peach Blossom','#ffb98f','rose',64],plum:['Plum Blossom','#c99be0','bell',74],pear:['Pear Blossom','#fffaf0','star',86],almond:['Almond Blossom','#f9d5dd','cluster',100],
+ lily:['Water Lily','#f9c6e6','lily',115],iris:['Blue Iris','#8fa8f0','iris',130],fmn:['Forget-me-not','#a9d4ff','cluster',148],cattail:['Cattail','#8a5d3d','cattail',168],marigold:['Marsh Marigold','#ffdf5a','poppy',190],pickerel:['Pickerelweed','#8f7be0','lav',215],
+ edel:['Edelweiss','#f4f0e6','star',245],gentian:['Gentian','#4f7fe0','trumpet',275],alprose:['Alpine Rose','#f5849f','rose',310],columbine:['Columbine','#b57be0','orchid',350],saxi:['Saxifrage','#ffa6c9','cluster',395],alpoppy:['Alpine Poppy','#ff9a4d','poppy',445],
+ cactusf:['Cactus Flower','#ff5fa2','star',500],desmar:['Desert Marigold','#ffd23f','wild',560],agave:['Agave Bloom','#d9e6a0','lav',630],sage:['Desert Sage','#9ab7e8','lilac',710],pricklyp:['Prickly Pear','#ffb23f','tulip',800],ocotillo:['Ocotillo','#ff6a4d','lav',900],
+ moonf:['Moonflower','#fffdf4','trumpet',1000],jasmine:['Night Jasmine','#f4f7ff','star',1150],duskrose:['Dusk Rose','#b5457a','rose',1350],starf:['Starflower','#7fd3ff','blossom',1600],midorch:['Midnight Orchid','#8a3fc7','orchid',1850],glowlily:['Glow Lily','#7ff2c8','lily',2200]};
+Object.entries(NF).forEach(([k,[n,col,pat,p]])=>F[k]={n,p,col,pat,c:p*3});
+F.marigold.ctr=['#f2b84b','#b87a1a'];F.alpoppy.ctr=['#3b2f2f','#2a2020'];F.cattail.ctr=['#8a5d3d','#5e3d27'];
+const WORLDS=[
+ {n:'Meadow Farm',fl:['wild','clover','sun','lilac','lav','orange'],g:['#d3eec8','#cbe9c0'],t:['#a9d99a','#9bd08c','#b9e3a4'],cost:0},
+ {n:'Orchard Hollow',fl:['apple','cherry','peach','plum','pear','almond'],g:['#ecefc8','#e4e8bc'],t:['#c4d58a','#b5c97c','#d2e29a'],cost:3000},
+ {n:'Lakeside Shore',fl:['lily','iris','fmn','cattail','marigold','pickerel'],g:['#cfe9e0','#c3e2d8'],t:['#9fd3c3','#8ec7b6','#b3dfd1'],cost:12000},
+ {n:'Mountain Terrace',fl:['edel','gentian','alprose','columbine','saxi','alpoppy'],g:['#dde1e4','#d2d7db'],t:['#b3bfc2','#a3b3b5','#c3cdcf'],cost:40000},
+ {n:'Sunny Desert',fl:['cactusf','desmar','agave','sage','pricklyp','ocotillo'],g:['#f4e8c8','#ecdcb6'],t:['#d9c48e','#cfb67e','#e3d19c'],cost:120000},
+ {n:'Moonlit Grove',fl:['moonf','jasmine','duskrose','starf','midorch','glowlily'],g:['#ddd5f0','#d1c8e8'],t:['#b7a9de','#a79bd2','#c7bce8'],cost:350000}];
+const WM=[1,2.5,6,14,32,70],BC=6;
+WORLDS.forEach((w,i)=>w.fl.forEach(k=>F[k].w=i));
+const RN=[['Spring Orchard','Blush Blossom','Orchard Sunset','Plum Cream','Snow Petals','Honey Orchard'],['Still Water','Blue Lagoon','Marsh Morning','Reed Gold','Pond Sunrise','Lotus Dusk'],['Snowline','Alpine Glow','Rose Ridge','Highland Mix','Cliff Bloom','Summit Honey'],['Desert Sun','Dune Gold','Sage Mirage','Oasis Blend','Canyon Fire','Red Mesa'],['Moonlit Night','Evening Silk','Twilight Rose','Stargazer','Dream Glow','Lunar Honey']];
+const KEYS=Object.keys(F),SK='littleApiary3',QC=[150,400,900,2000],TRC=250,HC=4,POSTC=25,SETTLE=480;
+const TIERS=[{n:'Straw Skep',cap:30,mul:1,c:0},{n:'Big Skep',cap:50,mul:1.1,c:120},{n:'Box Hive',cap:80,mul:1.25,c:350},{n:'Tall Hive',cap:120,mul:1.45,c:900},{n:'Grand Hive',cap:170,mul:1.7,c:2400},{n:'Hive Palace',cap:230,mul:2,c:6500}];
+const ADS=[{k:'paper',n:'Local paper ad',c:60,d:1200,m:.4},{k:'radio',n:'Radio spot',c:150,d:1200,m:.9},{k:'board',n:'Billboard',c:400,d:2400,m:1.6}];
+const EVT=[{k:'farm',n:'Farmers market stall',c:120,d:900,m:2,b:2},{k:'craft',n:'Craft fair table',c:260,d:1200,m:3,b:3},{k:'fest',n:'Harvest festival booth',c:600,d:1500,m:5,b:5}];
+const BIZ=['Bluebird Bakery','Daisy and Co. Tea House','The Sunday Market','Copper Kettle Cafe','Fern and Fig Deli','Little Oak Pantry','Rosewood Creamery','Maple Street Diner','Harbor Coffee Co.','Wild Thyme Kitchen','Pine Hollow Grocer','Marigold Candles','Juniper Tea Room','Stonebridge Bistro','The Cozy Spoon'];
+const FIRST=['Maya','Jordan','Priya','Leo','Sofia','Marcus','Hannah','Diego','Nora','Ethan','Amara','Felix','Chloe','Omar','Ivy','Theo','Lena','Jasper','Mina','Caleb','Rosa','Andre','Tessa','Kofi','Elise','Ravi','June','Mateo','Greta','Wes'];
+const OLDW=['Mrs. Ortega','Baker Dan','The tea shop','Farmer Lee','Little Ana','Chef Mo','Mr. Patel','The bakery','Nina at the cafe','Old Mr. Finch','Grandma Rose','Coach Dee'];
+function genName(){const used=S.clients.map(c=>c.who);
+ for(let i=0;i<30;i++){const biz=Math.random()<.35,n=biz?BIZ[Math.random()*BIZ.length|0]:FIRST[Math.random()*FIRST.length|0]+' '+'ABCDEFGHJKLMNPRSTW'[Math.random()*18|0]+'.';if(!used.includes(n))return{n,biz}}
+ return{n:'Guest '+S.oid,biz:false}}
+const fresh=()=>({coins:100,stock:{},hives:[{b:10,p:0,f:['wild'],tier:1}],beds:[{k:'wild',g:1,h:1,w:0,f:0},{k:null,g:0,h:1,w:0,f:0}],queen:0,clients:[],oid:1,ot:0,nx:150,cl:false,seenRv:[],mk:{paper:0,radio:0,board:0,post:0,pm:0,pcd:0,evt:0,evm:0,evk:''},fol:0,candles:{},wax:0,cmade:0,rcp:{},cw:0,own:1,WS:{},last:Date.now()});
+let S=fresh(),pop=null,mtab='stock',msel=null,qsel=null,startOn=true,pconf=false,ngc=false,welcome='',pending=[],pendRef=new Set(),pendCu=new Set(),ping=false,SW=0,rpc=-1,qtab='honey',csel=[],disc=[],cm={step:'pick',n:0},pmOn=false;
+try{const s=JSON.parse(localStorage.getItem(SK)||'null');if(s&&s.hives&&s.beds)S=Object.assign(fresh(),s)}catch(e){}
+S.beds.forEach(b=>{if(b.g===undefined){b.g=b.n||0;b.h=1;b.w=0;b.f=0}});
+if(!S.clients)S.clients=[];
+if(S.orders&&S.orders.length&&!S.clients.length)S.clients=S.orders.map(o=>({id:o.id,who:o.who,fav:o.k,hearts:0,state:'order',q:o.q,pay:o.pay,t:0}));
+if(!S.unl)S.unl=Math.min(6,Math.max(1,...S.beds.map(b=>b.k?KEYS.indexOf(b.k)+1:0))+1);
+if(S.beds.length>BC)S.beds=S.beds.slice(0,BC);if(!S.WS)S.WS={};
+if(!S.q)S.q={};if(!S.up)S.up={f:false,s:false};if(!S.rev)S.rev=[];if(!S.rid)S.rid=1;
+S.clients.forEach(c=>{if(c.loyal===undefined){c.loyal=c.hearts>0;c.buys=c.hearts?3:0;c.sat=.8}if(c.rv===undefined)c.rv=0});
+if(!S.cl)S.cl=S.clients.some(c=>c.loyal||c.buys>=2);
+S.clients.forEach(c=>{if(OLDW.includes(c.who)){const g=genName();S.rev.forEach(r=>{if(r.cid===c.id)r.who=g.n});c.who=g.n;c.biz=g.biz}});
+S.rev.forEach(r=>{if(OLDW.includes(r.who))r.who=genName().n});
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const msg=t=>{const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(m._t);m._t=setTimeout(()=>m.style.opacity=0,4500)};
+const nb=b=>b.k&&!b.dead?Math.min(5,Math.floor(b.g||0)):0;
+const WFL=()=>WORLDS[SW].fl;
+const allBeds=()=>[S.beds,...Object.values(S.WS).map(w=>w.beds)].flat();
+const pc=k=>allBeds().reduce((a,b)=>a+(b.k===k?nb(b):0),0);
+const pcw=k=>S.beds.reduce((a,b)=>a+(b.k===k?nb(b):0),0);
+function goWorld(i){if(i===S.cw||!S.WS[i])return;
+ S.WS[S.cw]={hives:S.hives,beds:S.beds,unl:S.unl,clients:S.clients,rev:S.rev,ot:S.ot,nx:S.nx,stock:S.stock,q:S.q,queen:S.queen||0};
+ const w=S.WS[i];delete S.WS[i];S.hives=w.hives;S.beds=w.beds;S.unl=w.unl;S.clients=w.clients||[];S.rev=w.rev||[];S.ot=w.ot||0;S.nx=w.nx||45;S.stock=w.stock||{};S.q=w.q||{};S.queen=w.queen||0;
+ S.cw=i;SW=i;msel=null;csel=[];skin()}
+function withWorld(i,fn){const w=S.WS[i];if(!w)return;
+ if(!w.clients)w.clients=[];if(!w.rev)w.rev=[];if(w.ot==null)w.ot=0;if(w.nx==null)w.nx=45;if(!w.stock)w.stock={};if(!w.q)w.q={};
+ const sv={clients:S.clients,rev:S.rev,ot:S.ot,nx:S.nx,hives:S.hives,beds:S.beds,unl:S.unl,stock:S.stock,q:S.q,queen:S.queen},o=SW;
+ S.clients=w.clients;S.rev=w.rev;S.ot=w.ot;S.nx=w.nx;S.hives=w.hives;S.beds=w.beds;S.unl=w.unl;S.stock=w.stock;S.q=w.q;S.queen=w.queen||0;SW=i;
+ try{fn()}finally{w.clients=S.clients;w.rev=S.rev;w.ot=S.ot;w.nx=S.nx;w.stock=S.stock;w.q=S.q;w.queen=S.queen;Object.assign(S,sv);SW=o}}
+const worldOf=i=>i===S.cw?{hives:S.hives,beds:S.beds,unl:S.unl}:S.WS[i];
+const maxed=i=>{const w=worldOf(i);return !!w&&w.hives.length>=HC&&w.beds.length>=BC};
+function skin(){const w=WORLDS[S.cw];document.body.style.background=w.g[1];const e=document.getElementById('fn');if(e)e.textContent=w.n}
+
+const patches=()=>S.beds.reduce((a,b)=>a+nb(b),0);
+const vigor=bd=>(bd||S.beds).reduce((a,b)=>a+(b.k?nb(b)*(.5+.5*b.h):0),0);
+const slots=()=>patches()>=4?2:1;
+const key=a=>a.slice().sort().join('+');
+const isC=k=>k.startsWith('c:');
+const RCP=[['wild','clover','Meadow Mix'],['clover','sun','Sunny Clover'],['lilac','sun','Lilac Sunrise'],['lav','lilac','Purple Haze'],['lav','orange','Citrus Lavender'],['orange','sun','Golden Orchard']];
+WORLDS.slice(1).forEach((w,i)=>[[0,1],[1,2],[2,3],[3,4],[4,5],[0,5]].forEach(([a,b],j)=>RCP.push([w.fl[a],w.fl[b],RN[i][j]])));
+const RMAP={};RCP.forEach(([a,b,n])=>RMAP[[a,b].sort().join('+')]=n);
+const blend=k=>k.replace(/^c:/,'').replace('*','').split('+').filter(x=>F[x]);
+const cnt=k=>(isC(k)?S.candles:S.stock)[k]||0;
+const sub=(k,n)=>{(isC(k)?S.candles:S.stock)[k]=cnt(k)-n};
+const reqKeys=k=>(!isC(k)&&!k.includes('+')&&!k.endsWith('*'))?[k,k+'*']:[k];
+const hv=k=>reqKeys(k).reduce((a,x)=>a+cnt(x),0);
+function qOf(k,n){let q=0,m=0;for(const x of reqKeys(k)){const t=Math.min(n-m,cnt(x));if(t>0){q+=qual(x)*t;m+=t}}return m?q/m:1}
+function take(k,n){let m=0;for(const x of reqKeys(k)){const t=Math.min(n-m,cnt(x));if(t>0){sub(x,t);m+=t}}}
+const mkm=()=>{const m=S.mk;return 1+ADS.reduce((a,x)=>a+(m[x.k]>0?x.m:0),0)+(m.post>0?m.pm:0)+(m.evt>0?m.evm:0)+Math.min(.6,S.fol*.004)};
+const trained=()=>false;
+const _oldTrained=h=>h.bed!=null&&h.f.length===1&&!!S.beds[h.bed]&&S.beds[h.bed].k===h.f[0]&&nb(S.beds[h.bed])>0;
+const hk=h=>trained(h)?h.f[0]+'*':key(h.f);
+const nm=k=>(k.endsWith('*')?'Single-origin ':'')+k.replace('*','').split('+').map(x=>F[x].n).join(' + ')+' honey';
+const unit=k=>{if(isC(k)){const a=blend(k);return a.length?Math.round(a.reduce((s,x)=>s+F[x].p,0)/a.length*(1+.25*(a.length-1))*.9+8):14}const a=k.replace('*','').split('+');return Math.round(a.reduce((s,x)=>s+F[x].p,0)/a.length*(1+.35*(a.length-1))*(k.endsWith('*')?1.4:1))};
+const rate=(h,bd)=>vigor(bd)<=0?0:h.b/10*(1+.2*S.queen)*(1+.05*vigor(bd))*(1-.15*(h.f.length-1))*TIERS[(h.tier||1)-1].mul/180;
+const hcost=()=>Math.round(([150,500,1500][S.hives.length-1]||0)*WM[S.cw]);
+const beeCost=h=>Math.round(30*(1+.25*((h.tier||1)-1))*WM[S.cw]);
+const tcost=t=>Math.round(t.c*WM[S.cw]);
+const bcost=()=>Math.round(50*Math.pow(1.5,S.beds.length-2)*WM[S.cw]);
+const WCAP=900,FCAP=1800,DRY_WEED=240,WEED_T=150,DRY_DIE=900;
+const W=b=>b.wd||(b.wd=[]);
+function growBed(b,dt,off){
+ if(!b.k&&!W(b).length)return;
+ let t=dt;
+ while(t>1e-6){const wet=b.w>0,fz=b.f>0,seg=Math.min(t,wet?b.w:t,fz?b.f:t),lim=off?3:6;
+  if(b.k&&!b.dead){
+   if(b.g<5)b.g=Math.min(5,b.g+seg*(wet?1:.3)*(fz?1.5:1)*(.5+.5*b.h)*(1-.08*W(b).length)/120);
+   b.h=Math.max(.2,Math.min(1,b.h+(wet?seg/120:-seg/240)));
+  }
+  if(wet)b.dry=0;
+  else if(b.k){b.dry=(b.dry||0)+seg;
+   if(b.dry>DRY_WEED&&W(b).length<lim){b.wacc=(b.wacc||0)+seg;while(b.wacc>=WEED_T&&W(b).length<lim){b.wacc-=WEED_T;b.wd.push({x:4+Math.floor(Math.random()*36),y:6+Math.floor(Math.random()*36)})}}
+   if(!b.dead&&b.dry>=DRY_DIE){if(off)b.dry=DRY_DIE-60;else b.dead=true}}
+  b.w=Math.max(0,b.w-seg);b.f=Math.max(0,b.f-seg);t-=seg}
+}
+const jars=()=>Object.values(S.stock).reduce((a,b)=>a+b,0);
+
+const Q0=()=>({w:0,b:0,c:0,bs:[],ws:[]});
+const qual=k=>{const q=isC(k)?null:S.q[k];return q?Math.max(.05,1-.35*q.w-.4*q.b-.3*q.c):1};
+const sv=k=>Math.round(unit(k)*.6*(.5+.5*qual(k)));
+const BT=['fly','beetle','ant','gnat'],WT=['flake','comb','shard'];
+function syncQ(q){const tb=Math.ceil(q.b*10-1e-6),tw=Math.ceil(q.w*10-1e-6);
+ while(q.bs.length<tb)q.bs.push({x:12+Math.random()*76,y:30+Math.random()*58,t:pk(BT),r:Math.round(Math.random()*60-30),s:+(.8+Math.random()*.5).toFixed(2)});while(q.bs.length>tb)q.bs.pop();
+ while(q.ws.length<tw)q.ws.push({x:12+Math.random()*76,y:6+Math.random()*38,t:pk(WT),r:Math.round(Math.random()*70-35),s:+(.8+Math.random()*.5).toFixed(2)});while(q.ws.length>tw)q.ws.pop()}
+function addJars(k,j){const n=S.stock[k]||0,q=S.q[k]||(S.q[k]=Q0());if(n===0)Object.assign(q,Q0());
+ const nw=(.4+Math.random()*.4)*(S.up.f?.4:1),nb=(.3+Math.random()*.5)*(S.up.s?.4:1),nc=.6+Math.random()*.3,m=n+j;
+ q.w=(q.w*n+nw*j)/m;q.b=(q.b*n+nb*j)/m;q.c=(q.c*n+nc*j)/m;S.stock[k]=m;S.wax+=j*.3;if(RMAP[k]&&!S.rcp[k]){S.rcp[k]=1;disc.push(k)}syncQ(q)}
+const avg=()=>S.rev.length?S.rev.reduce((a,r)=>a+r.stars,0)/S.rev.length:3;
+const mkOn=()=>ADS.some(a=>S.mk[a.k]>0)||S.mk.post>0||S.mk.evt>0;
+const arr=()=>mkOn()?Math.max(25,Math.min(240,150/(1+(avg()-3)*.35)/mkm())):Math.max(240,Math.min(720,380/(1+(avg()-3)*.2)));
+const ccap=()=>Math.min(12,2+Math.round(Math.max(0,avg()-3)*2)+(S.mk.evt>0?3:0)+(ADS.some(a=>S.mk[a.k]>0)||S.mk.post>0?2:0));
+const RV={
+ hil:["I put it on my dog's toast. The dog filed a complaint.","I cried. Then I ate the jar. Then I cried again.","Spread it on a sock. Still delicious.","My toaster asked for the recipe.","Honey, I shrunk my diet.","I fed it to my houseplant. It now has opinions.","I proposed to the jar. It did not say no.","Bees: 1. My willpower: 0.","I have eaten this with a spoon, a knife, and a hope.","My neighbor now waves at me. Because of this jar.","I tried to share it. I could not.","The jar is empty. I do not remember it ending.","My cat licked the lid and started speaking French.","I wanted one spoonful. There is no jar now.","I named the jar Gerald. Gerald is gone.","My grandmother tasted it and asked for the beekeeper's number.","Used it as moisturizer. Zero stars for that. Five for the honey.","I have never been so loyal to a condiment.","The dentist and I are now in a fight.","Sticky fingers, happy heart, empty jar."],
+ wit:["Sweet talk and sweeter honey.","Bee-lieve the hype.","Bee-yond delicious.","Tastes like a Sunday that went well.","I could wax poetic about this stuff.","Honey, you had me at hello.","This stuff is the bee's knees.","Sweetness without the small talk.","A hive-five to the beekeeper.","Flower power, bottled.","Liquid sunshine with better manners.","My tea has been upgraded from a drink to an event.","Buzz-worthy in every sense.","A jar of good decisions.","Proof that patience tastes like flowers.","The flavor has layers, like good gossip.","Pollen nation, I am a citizen.","Some things are worth the sting.","Nectar of the gods, minus the drama.","I came, I saw, I spooned."],
+ rud:["Tastes like regret with a spoon.","My cat has better taste and she eats her own hair.","Overpriced goo. Do better.","Would rather lick a lamppost.","The bees deserve better management.","I have had better honey from a gas station.","Flavor: absent. Price: present.","Not sweet, not special, not returning.","Did the bees even try?","Bland. Like a beige wall in liquid form.","I want my afternoon back.","Marketing says meadow. My tongue says sidewalk.","The jar was the best part.","Thin, dull, forgettable.","If disappointment had a flavor, congratulations.","Takes real effort to make honey this boring.","Do not quit your day job.","I have eaten sweeter regrets.","Would not recommend to my enemies.","Honey? More like money down the drain."],
+ sad:["It reminded me of my grandmother. I miss her.","Honey was fine. My day was not.","Ate it alone on my birthday.","It was sweet. Everything else is sour lately.","I wanted it to fix things. It was just honey.","I used to make toast with my dad. This was not the same.","I wanted to love it. I am just tired.","It tasted like a summer I cannot go back to.","The honey was kind. I wish more things were.","I cried a little. Not about the honey.","Honey is good. Quiet houses are not.","A small comfort on a long week.","Sat on the porch with it. The porch felt lonelier than usual.","It was nice to be reminded sweet things exist.","Bought it for a friend who moved away. It is still on the shelf."],
+ fun:["Now my toast has a personality.","Smells like a meadow won an argument.","10/10 would spread again.","My oatmeal stood up and applauded.","Tea and this stuff are now best friends.","My pancakes have never looked so proud.","Put it on yogurt. Yogurt felt seen.","Breakfast has become a personality trait.","My kid demanded seconds. And thirds.","Spoon went in, smile came out.","The cheese board sold its soul for this.","Biscuits are weeping with joy.","Sunday brunch just got a promotion.","Even my grumpy uncle said 'huh, nice'.","Toast, meet your destiny."],
+ non:["Tuesday smells like purple.","The jar hummed to me. I hummed back.","Cheese.","Honey is just bee juice with a promotion.","I am a spoon now. Thanks.","Is a lamp a type of sandwich?","Three out of four ducks recommend.","The moon tasted this first.","Please tell the bees I said yes.","My left sock became sentimental.","Thirteen.","Honey is a cloud that has been to the gym.","I am typing this from inside a muffin.","The colors made a sound.","Elbow.","If you hear buzzing in a library, that was me.","Square root of honey is bee.","I have no notes, only noises.","The jar and I now share a birthday.","A pigeon delivered my opinions."],
+ srp:["Honey that tastes like the flowers it came from. Rare these days.","Smooth pour, no grit, balanced sweetness. I have already recommended it to a friend.","I compared it with two other local producers and this was the best.","Clean and bright. It improves everything I put it in.","Well filtered and nicely presented. Good value.","Used it in a vinaigrette and a cake. It worked beautifully in both.","I appreciate the consistency. It tastes the same every time, in a good way.","The color alone sold me and the taste backed it up.","Good for tea, good for toast, good for my morning. Thank you.","Honest product from people who clearly care.","A clean, balanced flavor with a smooth finish. I will order again.","Excellent texture and a clear floral character. Very well made.","Consistent quality and fair pricing. Recommended.","The {n} was smooth and clearly made with care.","Delicate sweetness without being cloying. Impressed.","Well packaged and exactly as described. A reliable producer.","I use this in my kitchen daily. It holds up in baking and in tea.","The {n} has real depth of flavor. Worth the price.","Pure, bright and well filtered. A pleasure to serve.","We served this to guests and several asked where it came from.","The quality has been consistent across every order. Thank you.","The floral notes come through without overpowering. Thoughtfully made.","A genuinely good honey. Local producers like this deserve support.","Beautiful color and a clean taste. Five stars without hesitation.","Reliable, honest and delicious. That is all I ask for."],
+ srn:["I found small bits of wax in the jar. That should not happen at this price.","The honey separated slightly and looked uneven.","Taste was okay, but the appearance was unappetizing.","Too many impurities for something sold as premium.","I would buy again if the filtering improves.","Different from the last batch and not in a good way.","It arrived looking murky. I was hesitant to open it.","The flavor was muted and the texture was off.","I expected a more refined product.","There is potential here, but it is not there yet.","The honey had visible particles. Quality control needs work.","Flavor was acceptable but the texture was inconsistent.","I wanted to like the {n}, but the finish was harsh.","For the price, I expected better filtering.","Not what I expected in quality. I hope this is a one-off.","The packaging was fine. What was inside was not up to standard.","There were impurities in the jar that I would not serve to customers.","Inconsistent compared to my previous order. Please review your process.","The flavor was thin and the aroma faint. Disappointing.","I will give it another chance, but this batch fell short.","The {n} tasted rushed. It needs more care.","Cloudy, grainy, and not what the photo promised.","As a small business owner I need consistency. This was not it.","Taste was fine, but I found debris. Please clean it better.","Competent but unremarkable, and not worth the premium."],
+ neu:["Pleasant enough. I would try another variety before reordering.","No complaints, but nothing memorable either.","It did what honey does. Fair price.","Nice color, mild taste.","A decent staple for the pantry.","Good, not great. Would consider again.","Decent honey. Nothing wrong, nothing special.","Average quality at an average price. It does the job.","Good flavor, but the texture could be smoother.","Fine for everyday use. Not something I would gift.","Enjoyed it, with a few small reservations.","Solid, if a bit ordinary. I might try another variety.","Reasonable value. Room to improve.","The {n} was pleasant but forgettable."],
+ cpos:["Burns clean and smells like a garden.","A cozy, steady flame and a lovely scent.","Bought it for my desk. My coworkers keep sniffing.","The scent fills the room without shouting.","It burned slowly and evenly. Great candle.","Smells like the flowers it promised.","Lit it and the whole house exhaled.","I gifted it to my sister. She asked where to buy more.","Soft glow, soft scent, big mood.","My bath has never been so dramatic.","The {n} is now part of my evening routine.","Gorgeous scent, no smoke, no fuss."],
+ cneg:["The scent was weak. Barely noticeable.","Smelled fine until it started smoking.","The wick drowned on the first night.","Pretty, but it burned unevenly.","Smells like a flower shop that gave up.","I hoped for more fragrance for the price.","The {n} tunneled down the middle. Disappointing."],
+ red:["Okay, I take it back. This is great now.","Fine. You win. This batch is lovely.","The second jar fixed my whole opinion of you.","Eating my words. They taste like honey.","Updated review: the quality has clearly improved. Thank you.","I was too harsh before. This one is excellent.","Whatever you changed, keep doing it.","Consider me converted.","A second chance well earned. Great honey.","I owe you an apology and a rave review."]
+};
+const PR={w:["Chewed it for ten minutes. Wax is not gum.","Found a wax chunk bigger than my pride.","Too much wax in the jar. Please strain it better.","Waxy bits throughout. It ruined the texture.","Is this honey or a candle in disguise?","Spreading it felt like frosting a brick."],b:["Free protein, I guess? There was a leg.","Someone else was in the jar. Rude.","Found a bee part in the honey. I am not okay.","There was a bug in it. Please screen your jars.","The honey was great until I met its roommate.","Unexpected extras in the jar. Not the good kind."],c:["Looked like soup. Honey should not look like soup.","Cloudy like my future.","The honey was murky and unsettled. Let it rest.","Cloudy and bubbly, clearly rushed.","Looked like dishwater with ambitions.","It needed more time to settle. It showed."],t:["Aged like milk waiting for this.","Took so long I forgot I was hungry.","Waited ages. The honey was fine, the wait was not.","By the time it arrived I had changed my mind about toast."]};
+const pk=a=>a[Math.random()*a.length|0];
+function pk2(a){const r=S.rm||(S.rm=[]),f=a.filter(x=>!r.includes(x)),t=pk(f.length?f:a);r.push(t);if(r.length>45)r.shift();return t}
+const nmL=k=>short(k).toLowerCase()+(isC(k)?'':' honey');
+function revText(k,st,slow,redeem){
+ let t;
+ if(redeem)t=pk2(RV.red);
+ else if(isC(k))t=pk2(st>=4?(Math.random()<.8?RV.cpos:RV.non):(Math.random()<.75?RV.cneg:RV.sad));
+ else{
+  const q=S.q[k]||Q0(),w=[[q.w*.3,'w'],[q.b*.35,'b'],[q.c*.25,'c'],[slow?.12:0,'t']].sort((a,b)=>b[0]-a[0])[0][1];
+  const W={5:{hil:2,wit:2,fun:2,non:1,srp:6},4:{wit:2,fun:2,hil:1,non:1,srp:6},3:{non:1,fun:1,sad:2,wit:1,pr:1,srn:3,neu:5},2:{rud:2,sad:2,pr:3,non:1,srn:5},1:{rud:3,sad:2,pr:2,non:1,srn:5}}[st];
+  let r=Math.random()*Object.values(W).reduce((a,b)=>a+b,0),tone='non';for(const x in W){r-=W[x];if(r<=0){tone=x;break}}
+  t=tone==='pr'?pk2(PR[w]):pk2(RV[tone])}
+ return t.replace('{n}',nmL(k))}
+function pickOther(c){const L=S.rev.filter(r=>r.cid!==c.id);return L.length?L[Math.random()*L.length|0]:null}
+function refText(st,o){const n=o.who,nd=o.who.endsWith('.')?o.who:o.who+'.',hi=o.stars>=4,lo=o.stars<=2;
+ if(hi&&st>=4)return pk([`${n} was right. This honey is great.`,`Saw ${n}'s review and had to try it. Worth it.`,`Came for ${n}'s review, stayed for the honey.`]);
+ if(lo&&st>=4)return pk([`${n} was wrong about this honey. It is lovely.`,`Ignore ${nd} This is great.`]);
+ if(lo&&st<=2)return pk([`${n} warned me. I should have listened.`,`Same as ${nd} Never again.`]);
+ if(hi&&st<=2)return pk([`${n} said it was good? Were we eating the same jar?`,`I do not trust ${n}'s taste anymore.`]);
+ return pk([`Read ${n}'s review. Honestly? Fine.`,`${n} says one thing, my tongue says another.`])}
+function maybeReview(c,k,st,slow,pay){
+ let redeem=false,p;
+ if(c.rv===2&&st>=4){redeem=true;p=.85}else if(c.rv)return null;else p=.3+(st<=2?.3:0)+(st===5?.1:0);
+ if(Math.random()>p)return null;
+ c.rv=redeem?3:(st<=2?2:1);
+ let m=revText(k,st,slow,redeem);
+ if(!redeem){const o=c.ref&&Math.random()<.1?c.ref:(Math.random()<.025?pickOther(c):null);if(o)m=refText(st,o)}
+ return{id:S.rid++,cid:c.id,who:c.who,stars:st,msg:m,key:k,pay,fixed:false,new:true}}
+function fixRev(r,st,m){r.stars=st;r.msg=m;r.fixed=true;r.new=false;const c=S.clients.find(x=>x.id===r.cid);
+ if(c){c.rv=3;if(c.state==='upset'){c.state='away';c.t=300+Math.random()*400;c.sat=Math.max(c.sat,.6);msg(`${c.who} forgives you and will be back.`);return}}msg('Review updated.')}
+function making(){const o=new Set();S.hives.forEach(h=>o.add(hk(h)));Object.keys(S.stock).forEach(k=>{if(S.stock[k]>0&&!isC(k))o.add(k)});
+ return [...o].filter(k=>{const a=blend(k);return a.length&&a.every(x=>WFL().includes(x))&&(a.length<2||RMAP[key(a)])})}
+function pickBlend(){const L=making();return L.length?pk(L):key([WFL()[0]])}
+function customKey(){const ok=WFL().slice(0,S.unl),mk=making();
+ const L=RCP.filter(([a,b])=>ok.includes(a)&&ok.includes(b)).map(([a,b])=>key([a,b])).filter(k=>!(S.stock[k]>0)&&!mk.includes(k));return L.length?pk(L):null}
+function pickReq(c){
+ if(slots()>=2&&Math.random()<.14){const k=customKey();if(k)return{fav:k,custom:true}}
+ const ck=Object.keys(S.candles).filter(k=>S.candles[k]>0&&blend(k).every(x=>WFL().includes(x))),mk=making();
+ if(ck.length&&Math.random()<.18)return{fav:pk(ck)};
+ if(c.fav&&Math.random()>.35&&(isC(c.fav)?ck.includes(c.fav):mk.includes(c.fav)))return{fav:c.fav};
+ return{fav:pk(mk.length?mk:[key([WFL()[0]])])}}
+function setOrder(c,first){const r=pickReq(c);c.fav=r.fav;c.custom=!!r.custom;if(c.custom&&!first){const l=SW===S.cw?c.who:`${c.who} (${WORLDS[SW].n})`;pending.push(l);pendCu.add(l)}c.state='order';c.t=0;c.pt=900+Math.random()*1800;
+ c.q=c.biz?2+(Math.random()*4|0):1+(Math.random()*3|0);c.pay=Math.round(unit(c.fav)*c.q*1.6*(1+.1*c.hearts))}
+function newClient(){const g=genName(),c={id:S.oid++,who:g.n,biz:g.biz,fav:'',hearts:0,loyal:false,buys:0,sat:0,rv:0};
+ const lab=SW===S.cw?c.who:`${c.who} (${WORLDS[SW].n})`,good=S.rev.filter(r=>r.stars>=4);
+ if(good.length&&Math.random()<Math.max(0,Math.min(.55,(avg()-3)*.3))){const r=pk(good);c.ref={who:r.who,stars:r.stars};pendRef.add(lab)}
+ setOrder(c,true);if(c.custom)pendCu.add(lab);S.clients.push(c);pending.push(lab)}
+function advClients(dt){
+ S.clients.forEach(c=>{if(c.state==='order')c.t+=dt;else if(c.state==='away'){c.t-=dt*(mkOn()?1:.4);if(c.t<=0)setOrder(c)}else c.t-=dt});
+ S.clients=S.clients.filter(c=>!(c.state==='order'&&!c.loyal&&c.t>(c.pt||1800))&&!(c.state==='upset'&&c.t<=0));
+ S.ot+=dt;while(S.ot>=S.nx){S.ot-=S.nx;S.nx=arr()*(.6+Math.random()*1.4);if(S.clients.filter(c=>c.state==='order').length<ccap())newClient()}
+}
+function advance(dt,off){
+ let n=0;S.beds.forEach(b=>growBed(b,dt,off));Object.values(S.WS).forEach(w=>w.beds.forEach(b=>{if(b.k&&!b.dead&&b.g<5){b.g=Math.min(5,b.g+dt/120*(.5+.5*b.h));b.h=Math.min(1,b.h+dt/120)}}));
+ ['paper','radio','board','post','pcd','evt'].forEach(k=>S.mk[k]=Math.max(0,S.mk[k]-dt));
+ {const prod=()=>{S.hives.forEach(h=>{h.p+=rate(h,S.beds)*dt;const j=Math.floor(h.p);if(j>0){h.p-=j;const k=hk(h);addJars(k,j);n+=j}});Object.keys(S.q).forEach(k=>{if(S.stock[k]>0)S.q[k].c=Math.max(0,S.q[k].c-dt/SETTLE)})};prod();Object.keys(S.WS).forEach(i=>withWorld(+i,prod))}
+
+ advClients(dt);Object.keys(S.WS).forEach(i=>withWorld(+i,()=>advClients(dt)));
+ return n;
+}
+
+const A={
+ close(){pop=null},
+ menu(){pop={t:'menu'};ping=false},
+ pause(){pop={t:'pause'};pconf=false},resume(){pop=null},rask(){pconf=true},rno(){pconf=false},
+ restart(){resetGame();pop=null},quit(){pop=null;showStart()},
+ mt(t){mtab=t;msel=null},
+ pick(k){msel=msel===k?null:k},
+ sella(k){const n=cnt(k);if(!n)return;const v=sv(k)*n;sub(k,n);S.coins+=v;msel=null;msg(`Sold ${n} for ${v} coins.`)},
+ buyh(){const c=hcost();if(S.hives.length>=HC||S.coins<c)return;S.coins-=c;S.hives.push({b:10,p:0,f:[WFL()[0]],tier:1});pop={t:'hive',i:S.hives.length-1};void 0},
+ bees(){const h=S.hives[pop.i];if(!h)return;const cap=TIERS[(h.tier||1)-1].cap,c=beeCost(h);if(h.b>=cap||S.coins<c)return;S.coins-=c;h.b=Math.min(cap,h.b+10);void 0},
+ upg(){const h=S.hives[pop.i];if(!h)return;const t=h.tier||1,nx=TIERS[t];if(!nx||S.coins<tcost(nx))return;S.coins-=tcost(nx);h.tier=t+1;msg('Your hive grew into a '+nx.n+'!')},
+ queen(){const c=QC[S.queen];if(c==null||S.coins<c)return;S.coins-=c;S.queen++;void 0},
+ fl(k){const h=S.hives[pop.i];if(!h)return;if(trained(h)){msg('Untrain this hive to change its flowers.');return}const i=h.f.indexOf(k);
+  if(i>=0){if(h.f.length>1)h.f.splice(i,1);else msg('A hive needs at least one flower.')}
+  else if(h.f.length<slots())h.f.push(k);else msg('All forage slots are used. Remove a flower first.')},
+ buyb(){const c=bcost();if(S.beds.length>=BC||S.coins<c)return;S.coins-=c;S.beds.push({k:null,g:0,h:1,w:0,f:0});S.unl=Math.min(6,S.unl+1);pop={t:'bed',i:S.beds.length-1};void 0},
+ seed(k){const b=S.beds[pop.i];if(!b||b.k||WFL().indexOf(k)<0||WFL().indexOf(k)>=S.unl||S.coins<F[k].c)return;if(S.beds.some(x=>x.k===k)){msg('That flower is already planted here.');return}if(W(b).length){msg('Pull the weeds first!');return}S.coins-=F[k].c;Object.assign(b,{k,g:0,h:.8,w:0,f:0,dry:0,dead:false,wacc:0,n1:false,n2:false});S.unl=Math.min(6,S.unl+1);void 0},
+ buytr(){if(S.train||S.coins<TRC)return;S.coins-=TRC;S.train=true;void 0},
+ tr(j){const h=S.hives[pop.i];j=+j;if(!h)return;if(j<0){h.bed=null;void 0;return}const b=S.beds[j];if(!b||!b.k||nb(b)<1)return;h.bed=j;h.f=[b.k];msg(`Bees trained to Bed ${j+1}.`)},
+ travel(i){i=+i;if(i<S.own&&i!==S.cw){goWorld(i);pop={t:'menu'};mtab='farms';msg('Welcome to '+WORLDS[i].n+'!')}},
+ buyfarm(i){i=+i;if(i!==S.own||i>=WORLDS.length||!maxed(i-1)||S.coins<WORLDS[i].cost)return;S.coins-=WORLDS[i].cost;const w=WORLDS[i];
+  S.WS[i]={hives:[{b:10,p:0,f:[w.fl[0]],tier:1}],beds:[{k:w.fl[0],g:1,h:1,w:0,f:0},{k:null,g:0,h:1,w:0,f:0}],unl:2,clients:[],rev:[],ot:0,nx:45,stock:{},q:{},queen:0};S.own++;goWorld(i);pop={t:'farm',i}},
+ water(){const b=S.beds[pop.i];if(!b||!b.k||b.dead)return;b.w=Math.min(WCAP,b.w+300);b.dry=0;void 0},
+ replant(){rpc=pop.i},rno2(){rpc=-1},rgo(){const i=rpc;rpc=-1;if(i!==pop.i)return;const b=S.beds[i];if(!b||!b.k)return;Object.assign(b,{k:null,g:0,h:1,w:0,f:0,dry:0,dead:false,wacc:0,n1:false,n2:false});void 0},
+ pull(i){const b=S.beds[pop.i];if(!b||!W(b)[+i])return;W(b).splice(+i,1);msg(W(b).length?'Pulled a weed!':'All weeds gone!')},
+ clear(){const b=S.beds[pop.i];if(!b||!b.k)return;Object.assign(b,{k:null,g:0,h:1,w:0,f:0,dry:0,dead:false,wacc:0,n1:false,n2:false});void 0},
+ fert(){const b=S.beds[pop.i];if(!b||!b.k||S.coins<25)return;S.coins-=25;b.f=Math.min(FCAP,b.f+900);void 0},
+ del(id){const c=S.clients.find(x=>x.id==id);if(!c||c.state!=='order'||hv(c.fav)<c.q)return;
+  const k=c.fav,q=qOf(k,c.q),pay=Math.round(c.pay*(.7+.3*q)),slow=c.t>1200,sat=Math.max(0,Math.min(1,q-(slow?.12:0)+(Math.random()*.14-.07)));
+  take(k,c.q);S.coins+=pay;c.buys++;c.sat=(c.sat*(c.buys-1)+sat)/c.buys;
+  const st=Math.max(1,Math.min(5,Math.round(1+4*sat))),r=maybeReview(c,k,st,slow,pay);
+  let note=`${c.who} paid ${pay} coins.`;
+  if(r){S.rev.unshift(r);S.rev=S.rev.slice(0,12);ping=true;note+=` ${c.who} left a ${st}-star review!`}
+  if(sat<.37){c.state='upset';c.t=1800;note=`${c.who} paid ${pay} but was unhappy.`+(r?' They left a review!':'')}
+  else if(c.loyal){
+   if(sat>=.85&&c.hearts<3&&Math.random()<.5)c.hearts++;else if(sat<.55)c.hearts--;
+   if(c.hearts<=0){S.clients=S.clients.filter(x=>x!==c);note=`${c.who} has drifted away.`}else{c.state='away';c.t=500+Math.random()*1200}
+  }else if(c.buys>=3){
+   if(c.sat>=.65&&Math.random()<.35+.65*c.sat){c.loyal=true;c.hearts=c.sat>=.9?3:c.sat>=.78?2:1;c.state='away';c.t=500+Math.random()*1200;pop={t:'loyal',id:c.id}}
+   else S.clients=S.clients.filter(x=>x!==c)
+  }else if(Math.random()<.3+.6*sat){c.state='away';c.t=300+Math.random()*600}
+  else S.clients=S.clients.filter(x=>x!==c);
+  if(!S.cl&&S.clients.includes(c)&&(c.loyal||c.buys>=2)){S.cl=true;note=`${c.who} is coming back for more!`}
+  msg(note)},
+ gift(id){const r=S.rev.find(x=>x.id==id);if(!r||r.fixed||(S.stock[r.key]||0)<1)return;S.stock[r.key]--;fixRev(r,4,'Thanks for the gift!')},
+ refund(id){const r=S.rev.find(x=>x.id==id),v=r&&Math.round(r.pay/2);if(!r||r.fixed||S.coins<v)return;S.coins-=v;fixRev(r,3,'Thanks for the refund')},
+ qc(){pop={t:'qc'}},
+ qsel(k){qsel=k},
+ pickb(i){const q=S.q[qsel];if(!q)return;q.bs.splice(+i,1);q.b=Math.min(q.b,q.bs.length/10)},
+ pickw(i){const q=S.q[qsel];if(!q)return;q.ws.splice(+i,1);q.w=Math.min(q.w,q.ws.length/10);S.wax+=1},
+ buyup(u){if(S.up[u]||S.coins<200)return;S.coins-=200;S.up[u]=true;msg(u==='f'?'Fine strainer installed.':'Bee screen installed.')},
+ sell(k){if(!cnt(k))return;S.coins+=sv(k);sub(k,1)},
+ qt(t){qtab=t},
+ cs(k){if(cm.step!=='pick')return;const i=csel.indexOf(k);if(i>=0)csel.splice(i,1);else if(csel.length<slots())csel.push(k);else msg('That candle can hold '+slots()+' scent'+(slots()>1?'s':'')+'.')},
+ cstart(){if(cm.step!=='pick'||S.wax<6)return;S.wax-=6;cm={step:'stir',n:0}},
+ cstir(){if(cm.step!=='stir')return;cm.n++;if(cm.n>=8)cm={step:'pour',n:8}},
+ cpour(){if(cm.step!=='pour')return;const p=pmPos(),d=Math.abs(p-.5),q=d<=.12?'perfect':d<=.3?'good':'meh',k='c:'+(csel.length?key(csel):'plain'),n=q==='perfect'?2:1;
+  S.candles[k]=(S.candles[k]||0)+n;S.cmade++;let bonus=0;
+  if(q==='perfect'){S.cstr=(S.cstr||0)+1;if(S.cstr%3===0){bonus=3;S.wax+=3}}else S.cstr=0;
+  cm={step:'done',q,n,bonus,k};msg(q==='perfect'?'Perfect pour! Two candles!':q==='good'?'A nice pour.':'A little lumpy, but it works.')},
+ cagain(){cm={step:'pick',n:0}},
+ mkc(){if(S.wax<6)return;const k='c:'+(csel.length?key(csel):'plain');S.wax-=6;S.candles[k]=(S.candles[k]||0)+1;S.cmade++;msg('Made a '+short(k)+'!')},
+ buyad(k){const a=ADS.find(x=>x.k===k);if(!a||S.mk[k]>0||S.coins<a.c)return;S.coins-=a.c;S.mk[k]=a.d;S.nx=Math.min(S.nx,arr()*.7);msg(a.n+' is running!')},
+ buypost(){if(S.mk.pcd>0||S.coins<POSTC)return;S.coins-=POSTC;const v=Math.random()<.12;S.mk.pcd=120;S.mk.post=600;S.mk.pm=v?2:.5;S.fol+=v?20:2+(Math.random()*4|0)+Math.round(Math.max(0,avg()-3)*3);S.nx=Math.min(S.nx,arr()*.7);msg(v?'Your post went viral!':'Your post got some likes.')},
+ buyevt(k){const e=EVT.find(x=>x.k===k);if(!e||S.mk.evt>0||S.coins<e.c)return;S.coins-=e.c;S.mk.evt=e.d;S.mk.evm=e.m;S.mk.evk=k;S.fol+=e.b;for(let i=0;i<e.b;i++)newClient();msg('Your '+e.n.toLowerCase()+' is busy!')}
+};
+const btn=(a,g,t,dis,cls)=>`<button ${cls?`class="${cls}" `:''}data-a="${a}" data-g="${g}"${dis?' disabled':''}>${t}</button>`;
+const close='<div class="r">'+btn('close','','Close')+'</div>';
+const info=()=>`<small>${patches()} flowers planted. Mixing slots per hive: ${slots()}. Each flower speeds every hive by 5%.</small>`;
+
+const coinSVG='<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="4" y="0" width="4" height="12" fill="#f2c94c"/><rect x="2" y="1" width="8" height="10" fill="#f2c94c"/><rect x="0" y="3" width="12" height="6" fill="#f2c94c"/><rect x="5" y="3" width="2" height="6" fill="#e0a92e"/><rect x="2" y="2" width="2" height="2" fill="#fff3b0"/></svg>';
+const heartSVG=on=>`<svg viewBox="0 0 7 6" width="14" height="12" shape-rendering="crispEdges" fill="${on?'#f28ba5':'#ead9d9'}"><rect x="1" y="0" width="2" height="1"/><rect x="4" y="0" width="2" height="1"/><rect x="0" y="1" width="7" height="2"/><rect x="1" y="3" width="5" height="1"/><rect x="2" y="4" width="3" height="1"/><rect x="3" y="5" width="1" height="1"/></svg>`;
+const hcol=k=>isC(k)?(blend(k).length?mix(blend(k)):'#f0e6d2'):mix(k.replace('*','').split('+'));
+const jarSVG=(col,star)=>`<svg viewBox="0 0 22 27" shape-rendering="crispEdges"><rect x="6" y="1" width="10" height="3" fill="${star?'#f2b84b':'#d9aa78'}"/><rect x="5" y="4" width="12" height="2" fill="#efe8de"/><rect x="3" y="6" width="16" height="19" fill="${col}"/><rect x="4" y="7" width="2" height="12" fill="rgba(255,255,255,.55)"/><rect x="7" y="13" width="8" height="7" fill="#fffaf0"/>${star?'<rect x="10" y="14" width="2" height="5" fill="#f2b84b"/><rect x="9" y="16" width="4" height="1" fill="#f2b84b"/>':`<rect x="9" y="15" width="4" height="3" fill="${col}"/>`}<rect x="3" y="25" width="16" height="1" fill="rgba(0,0,0,.12)"/></svg>`;
+const short=k=>!isC(k)&&RMAP[k]?RMAP[k]:isC(k)?(blend(k).length?blend(k).map(x=>F[x].n).join(' + '):'Plain')+' candle':(k.endsWith('*')?'Pure ':'')+k.replace('*','').split('+').map(x=>F[x].n).join(' + ');
+const candleSVG=(col,flame)=>`<svg viewBox="0 0 22 27" shape-rendering="crispEdges">${flame?'<rect class="fl" x="10" y="1" width="2" height="4" fill="#f2b84b"/><rect class="fl" x="10" y="2" width="2" height="2" fill="#fff3b0"/>':''}<rect x="10" y="5" width="2" height="3" fill="#6b5b5b"/><rect x="6" y="8" width="10" height="16" fill="${col}"/><rect x="7" y="9" width="2" height="12" fill="rgba(255,255,255,.5)"/><rect x="4" y="24" width="14" height="2" fill="#d9aa78"/></svg>`;
+const waxSVG='<svg viewBox="0 0 10 12" shape-rendering="crispEdges"><rect x="4" y="0" width="2" height="2" fill="#f6d27a"/><rect x="3" y="2" width="4" height="2" fill="#f6d27a"/><rect x="2" y="4" width="6" height="5" fill="#f6d27a"/><rect x="3" y="9" width="4" height="2" fill="#f6d27a"/><rect x="3" y="4" width="2" height="3" fill="#fff3b0"/></svg>';
+const icon=k=>isC(k)?candleSVG(hcol(k)):jarSVG(hcol(k),k.endsWith('*'));
+const ini=n=>n.replace(/^The /,'')[0];
+const AVC=['#f7a8be','#8fd4ae','#f2b84b','#b79be0','#8ec5e8','#f2a07b'];
+const starSVG=on=>`<svg viewBox="0 0 7 7" width="12" height="12" shape-rendering="crispEdges" fill="${on?'#f2b84b':'#ead9d9'}"><rect x="3" y="0" width="1" height="2"/><rect x="0" y="2" width="7" height="2"/><rect x="1" y="4" width="5" height="1"/><rect x="1" y="5" width="2" height="2"/><rect x="4" y="5" width="2" height="2"/></svg>`;
+const stars=n=>[1,2,3,4,5].map(i=>starSVG(i<=n)).join('');
+const qp=k=>`<span class="qp" data-k="${k}"></span>`;
+const XSVG='<svg viewBox="0 0 10 10" width="14" height="14"><path d="M1 1L9 9M9 1L1 9" stroke="#6b5b5b" stroke-width="2"/></svg>';
+function shelfRows(keys,ghost,msg){
+ const rows=[];for(let i=0;i<Math.max(1,Math.ceil(keys.length/4));i++)rows.push(keys.slice(i*4,i*4+4));
+ return rows.map(r=>{
+  if(!r.length)return `<div class="srow"><div class="cell ghost">${ghost}</div><div class="cell ghost">${ghost}</div><div class="cell ghost">${ghost}</div></div><div class="plank"><div class="pl" style="width:100%"><span class="tagl ghost">${msg}</span></div></div>`;
+  return `<div class="srow">${r.map(k=>`<div class="cell"><button class="si${msel===k?' on':''}" data-a="pick" data-g="${k}"><span class="cnt">${cnt(k)}</span>${isC(k)?'':`<span class="qpill">${qp(k)}</span>`}${icon(k)}</button></div>`).join('')}</div><div class="plank">${r.map(k=>`<div class="pl"><button class="tagl${msel===k?' on':''}" data-a="pick" data-g="${k}">${short(k)}</button></div>`).join('')}</div>`}).join('');
+}
+function stockHTML(){
+ const hk2=Object.keys(S.stock).filter(k=>S.stock[k]>0).sort((a,b)=>unit(b)-unit(a)),ck=Object.keys(S.candles).filter(k=>S.candles[k]>0);
+ if(!cnt(msel||''))msel=null;
+ let h=`<div class="coin">${coinSVG}<span>${S.coins}</span></div>`;
+ h+=`<div class="sign">${WORLDS[S.cw].n} stock</div><div class="cab"><div class="back">${shelfRows(hk2,jarSVG('#e6ddd0',false),'No honey yet')}</div></div>`;
+ h+=`<div class="sign">Candles</div><div class="cab"><div class="back">${shelfRows(ck,candleSVG('#e6ddd0'),'No candles yet')}</div></div>`;
+ const rc=RCP.map(([a,b,n])=>[key([a,b]),n,a,b]).filter(x=>S.rcp[x[0]]);
+ if(rc.length)h+='<div class="sec">Recipes</div><div class="chips">'+rc.map(([k,n,a,b])=>`<span class="tag" style="display:inline-flex;align-items:center;gap:4px">${flowerIcon(a,9)}${flowerIcon(b,9)} ${n}</span>`).join('')+'</div>'+(rc.length<RCP.length?'<div class="empty">Mix two flowers in a hive to find more recipes</div>':'');
+ h+=`<div class="sellbar"><button class="qlink" data-a="qc">Workshop</button></div>`;
+ if(msel)h+=`<div class="sellbar stick">${btn('sell',msel,`Sell 1 (<span class="sv" data-k="${msel}" data-n="1"></span>)`)}${btn('sella',msel,`Sell all (<span class="sv" data-k="${msel}" data-n="${cnt(msel)}"></span>)`)}</div>`;
+ else if(hk2.length||ck.length)h+='<div class="empty">Tap a jar or candle to sell it</div>';
+ return h;
+}
+function ordersTabHTML(){
+ const W=S.clients.filter(c=>c.state==='order');
+ const oth=Object.keys(S.WS).map(i=>[+i,(S.WS[i].clients||[]).filter(c=>c.state==='order').length]).filter(x=>x[1]>0);
+ const head=`<div class="sec" style="margin-top:0">${WORLDS[S.cw].n}</div>`+(oth.length?`<div class="chips" style="justify-content:flex-start;margin-bottom:8px">${oth.map(([i,n])=>`<span class="tag">${WORLDS[i].n}: ${n} waiting</span>`).join('')}</div>`:'');
+ if(!W.length)return head+`<div class="empty">${jarSVG('#e6ddd0',false)}No orders here right now</div>`;
+ return head+W.map(c=>{
+  const ks=blend(c.fav),have=hv(c.fav),need=ks.filter(x=>!pc(x)),ck=isC(c.fav);
+  let note='';
+  if(need.length)note='Plant '+need.map(x=>F[x].n+(F[x].w!==S.cw?' ('+WORLDS[F[x].w].n+')':'')).join(', ');
+  else if(ks.length>slots())note='Needs more forage slots';
+  else if(c.fav.endsWith('*')&&!S.hives.some(h=>trained(h)&&hk(h)===c.fav))note='Train bees for '+F[ks[0]].n;
+  else if(ck&&have<c.q)note='Make candles in the Workshop';
+  return `<div class="row2"><div class="jw">${icon(c.fav)}<span class="q">${Math.min(have,c.q)}/${c.q}</span></div><div class="grow"><b>${c.custom?c.who+' is requesting a custom order!':c.who}</b><small>${short(c.fav)} ${have&&!ck?qp(c.fav):''}</small>${RMAP[c.fav]?`<small>${ks.map(x=>F[x].n).join(' + ')}</small>`:''}<span class="pay">${coinSVG}${c.pay}</span>${c.ref?`<small>Read ${c.ref.who}'s review</small>`:''}${note?`<small>${note}</small>`:''}</div>${btn('del',c.id,'Deliver',have<c.q,'dl')}</div>`}).join('');
+}
+function reviewsHTML(){
+ const n=S.rev.length,a=avg(),cnt=[5,4,3,2,1].map(x=>S.rev.filter(r=>r.stars===x).length),mx=Math.max(1,...cnt);
+ let h=`<div class="ttl" style="margin-bottom:2px;text-align:center">Farmers Market Review Chart</div><div style="text-align:center;font-size:12px;opacity:.7;margin-bottom:8px">${WORLDS[S.cw].n}</div><div class="coin rv"><span class="big">${n?a.toFixed(1):'--'}</span><span>${stars(Math.round(a))}</span></div><div class="hist">`+[5,4,3,2,1].map((x,i)=>`<div class="hr"><span>${x}</span>${starSVG(true)}<span class="hb"><span style="width:${cnt[i]/mx*100}%"></span></span><span>${cnt[i]}</span></div>`).join('')+'</div>';
+ if(!n)return h+'<div class="empty">No reviews yet</div>';
+ return h+S.rev.map(r=>{const bad=r.stars<=2&&!r.fixed;
+  return `<div class="row2"><div class="av" style="background:${AVC[r.cid%6]}">${ini(r.who)}</div><div class="grow"><b>${r.who}</b><span>${stars(r.stars)}</span><small>${r.msg}</small></div>${bad?`<div class="mk">${btn('gift',r.id,'Gift jar',(S.stock[r.key]||0)<1,'sm')}${btn('refund',r.id,'Refund',S.coins<Math.round(r.pay/2),'sm')}</div>`:''}</div>`}).join('');
+}
+function marketHTML(){
+ const bar=(k,d)=>`<span class="qbar"><i class="mkb" data-k="${k}" data-d="${d}"></i></span>`;
+ const card=(n,sb,k,d,b)=>`<div class="row2"><div class="grow"><b>${n}</b><small>${sb}</small>${k?bar(k,d):''}</div>${b}</div>`;
+ let h='<div class="sec">Ads</div>'+ADS.map(a=>card(a.n,`+${Math.round(a.m*100)}% customers`,a.k,a.d,btn('buyad',a.k,`Pay ${a.c}`,S.mk[a.k]>0||S.coins<a.c,'dl'))).join('');
+ h+='<div class="sec">Social media</div>'+card('Post a photo',`${S.fol} follower${S.fol===1?'':'s'}`,'pcd',120,btn('buypost','',`Post (${POSTC})`,S.mk.pcd>0||S.coins<POSTC,'dl'));
+ h+='<div class="sec">Local events</div>'+EVT.map(e=>{const on=S.mk.evk===e.k&&S.mk.evt>0;return card(e.n,`${e.b} visitors right away`,on?'evt':'',e.d,btn('buyevt',e.k,`Book ${e.c}`,S.mk.evt>0||S.coins<e.c,'dl'))}).join('');
+ return h;
+}
+const potSVG=(col,a,cls)=>`<svg class="ps ${cls||''}" viewBox="0 0 30 22" shape-rendering="crispEdges"><rect x="3" y="6" width="24" height="14" fill="#7a6f64"/><rect x="2" y="5" width="26" height="2" fill="#9a8f84"/><rect x="4" y="5" width="22" height="3" fill="${col}" opacity="${a}"/><rect x="0" y="8" width="3" height="2" fill="#7a6f64"/><rect x="27" y="8" width="3" height="2" fill="#7a6f64"/><rect x="6" y="9" width="2" height="8" fill="rgba(255,255,255,.2)"/><rect x="5" y="20" width="3" height="2" fill="#5a5148"/><rect x="22" y="20" width="3" height="2" fill="#5a5148"/></svg>`;
+const spoonSVG='<svg viewBox="0 0 8 14" shape-rendering="crispEdges"><rect x="3" y="0" width="2" height="9" fill="#b98152"/><rect x="2" y="9" width="4" height="4" fill="#d9aa78"/></svg>';
+function candleHTML(){
+ const pl=KEYS.filter(pc);csel=csel.filter(k=>pl.includes(k)).slice(0,slots());
+ const k2='c:'+(csel.length?key(csel):'plain'),col=csel.length?mix(csel):'#f0e6d2';
+ const wax=`<div class="coin">${waxSVG}<span>${Math.floor(S.wax)}</span></div>`;
+ if(cm.step==='pick')return wax+`<div class="candle-prev">${candleSVG(col,true)}</div><div class="tags"><span class="tag">${short(k2)}</span><span class="tag">worth ${unit(k2)}</span>${S.cstr?`<span class="tag gold">perfect streak ${S.cstr}</span>`:''}</div><div class="chips">${pl.map(k=>btn('cs',k,F[k].n,false,'qcs'+(csel.includes(k)?' on':''))).join('')}</div><div class="sellbar">${btn('cstart','','Start melting (6 wax)',S.wax<6,'sm2')}</div><div class="empty">${S.wax<6?'Skim wax from honey to get more':'Pick scents, then melt, stir and pour!'}</div>`;
+ if(cm.step==='stir')return wax+`<div class="pot"><div class="steam"><i></i><i></i><i></i></div>${potSVG(col,.3+.7*cm.n/8)}<span class="spoon">${spoonSVG}</span></div><div class="pips big" style="--c:#f2b84b;display:flex;justify-content:center;margin:8px 0">${Array.from({length:8},(_,i)=>`<i class="${i<cm.n?'on':''}"></i>`).join('')}</div><div class="duo">${btn('cstir','','Stir!',false,'bw')}</div><div class="empty">Tap to melt the wax</div>`;
+ if(cm.step==='pour')return wax+`<div class="pot" style="--wc:${col}">${potSVG(col,1,'tilt')}<div class="pourstream"></div></div><div class="pbar"><i id="pm"></i></div><div class="duo">${btn('cpour','','Pour!',false,'bf')}</div><div class="empty">Tap when the marker is in the green</div>`;
+ const q=cm.q,t=q==='perfect'?'Perfect pour!':q==='good'?'Nice pour!':'A little lumpy';
+ return wax+`<div class="cres" style="position:relative">${q==='perfect'?'<div class="sparkles"><i style="left:12%;top:8%"></i><i style="left:84%;top:14%;animation-delay:.5s"></i><i style="left:30%;top:60%;animation-delay:.9s"></i><i style="left:70%;top:66%;animation-delay:.3s"></i></div>':''}<div class="cc">${Array.from({length:cm.n},()=>candleSVG(hcol(cm.k),true)).join('')}</div><h2>${t}</h2><div class="tags"><span class="tag">${cm.n} candle${cm.n>1?'s':''}</span>${S.cstr?`<span class="tag gold">perfect streak ${S.cstr}</span>`:''}${cm.bonus?'<span class="tag gold">+3 bonus wax</span>':''}</div><div class="duo">${btn('cagain','','Make another',false,'yb')}</div></div>`;
+}
+const upgHTML=()=>`<div class="sellbar">${btn('buyup','f',S.up.f?'Fine strainer on':'Fine strainer (200)',S.up.f||S.coins<200,'sm2')}${btn('buyup','s',S.up.s?'Bee screen on':'Bee screen (200)',S.up.s||S.coins<200,'sm2')}</div>`;
+const BUGS={
+ fly:'<svg viewBox="0 0 12 10" width="24" height="20" shape-rendering="crispEdges"><rect x="1" y="1" width="4" height="3" fill="#cfe7f5" opacity=".85"/><rect x="7" y="1" width="4" height="3" fill="#cfe7f5" opacity=".85"/><rect x="3" y="3" width="6" height="5" fill="#3b2f2f"/><rect x="4" y="2" width="4" height="2" fill="#4a3b3b"/><rect x="4" y="2" width="1" height="1" fill="#d04a4a"/><rect x="7" y="2" width="1" height="1" fill="#d04a4a"/><rect x="2" y="8" width="1" height="2" fill="#3b2f2f"/><rect x="9" y="8" width="1" height="2" fill="#3b2f2f"/></svg>',
+ beetle:'<svg viewBox="0 0 10 10" width="20" height="20" shape-rendering="crispEdges"><rect x="3" y="0" width="4" height="2" fill="#2f2525"/><rect x="2" y="1" width="6" height="1" fill="#5a3d2b"/><rect x="1" y="2" width="8" height="7" fill="#5a3d2b"/><rect x="4" y="2" width="1" height="7" fill="#2f2525"/><rect x="2" y="3" width="1" height="2" fill="rgba(255,255,255,.4)"/><rect x="0" y="4" width="1" height="2" fill="#2f2525"/><rect x="9" y="4" width="1" height="2" fill="#2f2525"/><rect x="0" y="7" width="1" height="2" fill="#2f2525"/><rect x="9" y="7" width="1" height="2" fill="#2f2525"/></svg>',
+ ant:'<svg viewBox="0 0 12 7" width="24" height="14" shape-rendering="crispEdges"><rect x="0" y="2" width="3" height="3" fill="#3b2a24"/><rect x="4" y="2" width="3" height="3" fill="#3b2a24"/><rect x="8" y="1" width="4" height="4" fill="#3b2a24"/><rect x="3" y="3" width="1" height="1" fill="#3b2a24"/><rect x="7" y="3" width="1" height="1" fill="#3b2a24"/><rect x="2" y="0" width="1" height="2" fill="#3b2a24"/><rect x="5" y="0" width="1" height="2" fill="#3b2a24"/><rect x="5" y="5" width="1" height="2" fill="#3b2a24"/><rect x="2" y="5" width="1" height="2" fill="#3b2a24"/><rect x="10" y="0" width="1" height="1" fill="#3b2a24"/></svg>',
+ gnat:'<svg viewBox="0 0 7 6" width="14" height="12" shape-rendering="crispEdges"><rect x="2" y="2" width="3" height="3" fill="#3b2f2f"/><rect x="0" y="0" width="3" height="2" fill="#d9e6ef" opacity=".85"/><rect x="4" y="0" width="3" height="2" fill="#d9e6ef" opacity=".85"/></svg>'};
+const WAXS={
+ flake:'<svg viewBox="0 0 14 8" width="28" height="16" shape-rendering="crispEdges"><rect x="1" y="2" width="10" height="4" fill="#fff3c2"/><rect x="3" y="1" width="7" height="1" fill="#fff3c2"/><rect x="0" y="3" width="2" height="2" fill="#f3e2a6"/><rect x="11" y="3" width="3" height="2" fill="#f3e2a6"/><rect x="3" y="6" width="6" height="1" fill="#f3e2a6"/><rect x="4" y="3" width="2" height="1" fill="#fffbe8"/></svg>',
+ comb:'<svg viewBox="0 0 14 12" width="26" height="22" shape-rendering="crispEdges"><rect x="2" y="1" width="10" height="10" fill="#f2c94c"/><rect x="1" y="3" width="12" height="6" fill="#f2c94c"/><rect x="4" y="3" width="2" height="2" fill="#d9a43f"/><rect x="8" y="3" width="2" height="2" fill="#d9a43f"/><rect x="3" y="6" width="2" height="2" fill="#d9a43f"/><rect x="7" y="6" width="2" height="2" fill="#d9a43f"/><rect x="5" y="9" width="2" height="1" fill="#fff3b0"/></svg>',
+ shard:'<svg viewBox="0 0 8 12" width="16" height="24" shape-rendering="crispEdges"><rect x="3" y="0" width="2" height="2" fill="#fff6d6"/><rect x="2" y="2" width="4" height="3" fill="#f6e6a8"/><rect x="1" y="5" width="6" height="3" fill="#f3e2a6"/><rect x="0" y="8" width="8" height="3" fill="#e8d28a"/><rect x="3" y="2" width="1" height="6" fill="#fffbe8"/></svg>'};
+function qcHTML(){
+ const ks=Object.keys(S.stock).filter(k=>S.stock[k]>0).sort((a,b)=>unit(b)-unit(a));
+ const head=`<div class="mtabs"><button class="mt${qtab==='honey'?' on':''}" data-a="qt" data-g="honey">Quality</button><button class="mt${qtab==='candle'?' on':''}" data-a="qt" data-g="candle">Candles</button><button class="xb" data-a="close" aria-label="Close">${XSVG}</button></div>`;
+ if(qtab==='candle')return head+candleHTML();
+ if(!ks.length)return head+`<div class="empty">${jarSVG('#e6ddd0',false)}No honey to inspect yet</div>`+upgHTML();
+ if(!ks.includes(qsel))qsel=ks[0];
+ const q=S.q[qsel]||(S.q[qsel]=Q0());syncQ(q);
+ const chips=ks.map(k=>`<button class="qc${k===qsel?' on':''}" data-a="qsel" data-g="${k}">${jarSVG(hcol(k),k.endsWith('*'))}${qp(k)}</button>`).join('');
+ const jar=`<div class="bj"><div class="lid"></div><div class="bd2" style="background:${hcol(qsel)}"><div class="cloud" id="cl"></div>${q.ws.map((w,i)=>`<button class="wax" style="left:${w.x}%;top:${w.y}%;transform:translate(-50%,-50%) rotate(${w.r||0}deg) scale(${w.s||1})" data-a="pickw" data-g="${i}" aria-label="Skim wax">${WAXS[w.t||'flake']}</button>`).join('')}${q.bs.map((b,i)=>`<button class="bug" style="left:${b.x}%;top:${b.y}%;transform:translate(-50%,-50%) rotate(${b.r||0}deg) scale(${b.s||1})" data-a="pickb" data-g="${i}" aria-label="Pick out bug">${BUGS[b.t||'fly']}</button>`).join('')}</div></div>`;
+ return head+`<div class="chips">${chips}</div>`+jar+`<div class="qm"><span class="bigp" id="qpb"></span><span class="qbar"><i id="qg" style="position:absolute;left:0;top:0;background:rgba(143,212,174,.4)"></i><i id="qf" style="position:relative"></i></span></div><div class="qm"><span class="lbl">Settling</span><span class="qbar"><i id="sf"></i></span><span class="lbl" id="st" style="min-width:92px;text-align:right"></span></div><div class="tags"><span class="tag">${q.bs.length} bugs</span><span class="tag">${q.ws.length} wax</span><span class="tag">wax stock ${Math.floor(S.wax)}</span></div>`+upgHTML();
+}
+function loyalHTML(){
+ const c=S.clients.find(x=>x.id===pop.id);if(!c)return close;
+ const nm2=['','Fond','Devoted','Superfan'],cc=['#f7a8be','#f2b84b','#8fd4ae','#b79be0','#8ec5e8'];
+ const conf='<div class="conf">'+Array.from({length:18},(_,i)=>`<i style="left:${(i*37)%96}%;background:${cc[i%5]};animation-delay:${((i*13)%15)/10}s"></i>`).join('')+'</div>';
+ return `${conf}<div class="lyl"><div class="av big" style="background:${AVC[c.id%6]}">${ini(c.who)}</div><h2>${c.who}</h2><div class="bigtxt">wants to come back for more!</div><div class="hts">${[0,1,2].map(i=>`<span style="animation-delay:${.5+i*.4}s">${heartSVG(i<c.hearts)}</span>`).join('')}</div><b>${nm2[c.hearts]}</b><div class="r" style="justify-content:center">${btn('menu','','Wonderful!',false,'dl')}</div></div>`;
+}
+function menuHTML(){
+ const nw=S.clients.filter(c=>c.state==='order').length,rp=S.clients.filter(c=>c.loyal||c.buys>=2).length,nr=S.rev.filter(r=>r.new).length;
+ const MT=[['stock','Stock'],['orders','Orders'],['reviews','Reviews'],['market','Market'],['farms','Farms']];
+ if(!MT.some(x=>x[0]===mtab))mtab='stock';
+ const bd={orders:nw,clients:rp,reviews:nr};
+ const tabs=MT.map(([k,n])=>`<button class="mt${mtab===k?' on':''}" data-a="mt" data-g="${k}">${n}${bd[k]?`<span class="bd">${bd[k]}</span>`:''}</button>`).join('');
+ return `<div class="mtabs">${tabs}<button class="xb" data-a="close" aria-label="Close">${XSVG}</button></div>`+(mtab==='stock'?stockHTML():mtab==='orders'?ordersTabHTML():mtab==='reviews'?reviewsHTML():mtab==='farms'?farmsHTML():marketHTML());
+}
+const hiveSVG='<svg viewBox="0 0 20 20" shape-rendering="crispEdges"><rect x="8" y="1" width="4" height="3" fill="#eebd55"/><rect x="6" y="4" width="8" height="3" fill="#f6d27a"/><rect x="4" y="7" width="12" height="3" fill="#eebd55"/><rect x="3" y="10" width="14" height="3" fill="#f6d27a"/><rect x="2" y="13" width="16" height="3" fill="#eebd55"/><rect x="2" y="16" width="16" height="2" fill="#d9a43f"/><rect x="8" y="14" width="4" height="4" fill="#7a5a48"/><rect x="6" y="8" width="1" height="2" fill="#5a4040"/><rect x="13" y="8" width="1" height="2" fill="#5a4040"/><rect x="4" y="10" width="2" height="1" fill="#f7a8be"/><rect x="14" y="10" width="2" height="1" fill="#f7a8be"/><rect x="9" y="10" width="2" height="1" fill="#5a4040"/></svg>';
+const beeSVG='<svg viewBox="0 0 9 8" shape-rendering="crispEdges"><rect x="2" y="0" width="2" height="2" fill="#fff" opacity=".9"/><rect x="5" y="0" width="2" height="2" fill="#fff" opacity=".9"/><rect x="1" y="2" width="6" height="4" fill="#f6c744"/><rect x="2" y="2" width="1" height="4" fill="#4a3b3b"/><rect x="4" y="2" width="1" height="4" fill="#4a3b3b"/><rect x="7" y="3" width="1" height="2" fill="#4a3b3b"/><rect x="6" y="3" width="1" height="1" fill="#fff"/></svg>';
+const soilSVG='<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="1" y="4" width="14" height="11" fill="#5e3d27"/><rect x="2" y="5" width="12" height="9" fill="#7d5336"/><rect x="3" y="7" width="3" height="2" fill="#5f3d28"/><rect x="8" y="7" width="3" height="2" fill="#5f3d28"/><rect x="5" y="11" width="3" height="2" fill="#5f3d28"/><rect x="11" y="11" width="2" height="2" fill="#5f3d28"/><rect x="7" y="0" width="2" height="4" fill="#8fcf9a"/><rect x="5" y="1" width="2" height="1" fill="#8fcf9a"/><rect x="9" y="2" width="2" height="1" fill="#7fbf8a"/></svg>';
+const lockSVG='<svg viewBox="0 0 12 14" width="22" height="26" shape-rendering="crispEdges"><rect x="3" y="0" width="6" height="2" fill="#9a8f84"/><rect x="2" y="2" width="2" height="4" fill="#9a8f84"/><rect x="8" y="2" width="2" height="4" fill="#9a8f84"/><rect x="1" y="6" width="10" height="8" fill="#c9b8a0"/><rect x="5" y="8" width="2" height="4" fill="#7a6a5a"/></svg>';
+const crownSVG='<svg viewBox="0 0 12 9" shape-rendering="crispEdges"><rect x="0" y="2" width="2" height="2" fill="#f2c94c"/><rect x="5" y="0" width="2" height="2" fill="#f2c94c"/><rect x="10" y="2" width="2" height="2" fill="#f2c94c"/><rect x="1" y="4" width="10" height="4" fill="#f2c94c"/><rect x="3" y="5" width="1" height="2" fill="#f7a8be"/><rect x="8" y="5" width="1" height="2" fill="#f7a8be"/></svg>';
+const faceSVG=l=>{const c=l==='g'?'#bfe8c9':l==='y'?'#fbe7a1':'#f7b3b3',m=l==='g'?'<rect x="3" y="7" width="5" height="1" fill="#5a4040"/><rect x="2" y="6" width="1" height="1" fill="#5a4040"/><rect x="8" y="6" width="1" height="1" fill="#5a4040"/>':l==='y'?'<rect x="4" y="7" width="3" height="1" fill="#5a4040"/>':'<rect x="4" y="6" width="3" height="1" fill="#5a4040"/><rect x="3" y="7" width="1" height="1" fill="#5a4040"/><rect x="7" y="7" width="1" height="1" fill="#5a4040"/>';
+ return `<svg viewBox="0 0 11 11" shape-rendering="crispEdges"><rect x="3" y="0" width="5" height="11" fill="${c}"/><rect x="1" y="2" width="9" height="7" fill="${c}"/><rect x="0" y="3" width="11" height="5" fill="${c}"/><rect x="3" y="4" width="1" height="2" fill="#5a4040"/><rect x="7" y="4" width="1" height="2" fill="#5a4040"/>${m}</svg>`};
+const flowerIcon=(k,w)=>{const pal=F[k].pal,ct=F[k].ctr||['#f2b84b','#d9942e'],pt=PAT[F[k].pat||k],lf=LEAF[k]||['#8fcf9a','#7fbf8a'];
+ let r=`<rect x="3" y="7" width="1" height="4" fill="${lf[0]}"/><rect x="1" y="9" width="2" height="1" fill="${lf[0]}"/><rect x="4" y="8" width="2" height="1" fill="${lf[1]}"/>`;
+ for(let j=0;j<7;j++)for(let i=0;i<7;i++){const ch=pt[j][i];if(ch!=='.')r+=`<rect x="${i}" y="${j}" width="1" height="1" fill="${ch==='c'?ct[0]:ch==='e'?ct[1]:ch==='w'?'#fffaf4':pal[ch]}"/>`}
+ return `<svg viewBox="0 0 7 11" width="${w}" height="${Math.round(w*11/7)}" shape-rendering="crispEdges">${r}</svg>`};
+function hiveHTML(){
+ const n=S.hives.length,h0=S.hives[pop.i],sl=slots();
+ if(!h0)return `<div class="pt"><div class="pic bob">${hiveSVG}</div><div><h2>Empty plot</h2></div></div><div class="plot">${hiveSVG}</div><div class="cute"><div class="ch">${n} of ${HC} hives built</div><span class="meter"><i style="width:${n/HC*100}%;background:#f6c744"></i></span><div class="duo">${btn('buyh','',`Build hive ${coinSVG} ${hcost()}`,n>=HC||S.coins<hcost(),'dl cb')}</div></div>`+close;
+ const t=h0.tier||1,T0=TIERS[t-1],nx=TIERS[t],hkk=hk(h0),cap=T0.cap;
+ let h=`<div class="pt"><div class="pic bob">${hiveSVG}</div><div><h2>Hive ${pop.i+1}</h2><div class="bees">${Array.from({length:Math.min(8,Math.ceil(h0.b/12))},(_,i)=>`<span class="bz" style="animation-delay:${i*.18}s">${beeSVG}</span>`).join('')}<small>${h0.b} bees</small></div></div></div>`;
+ h+=`<div class="cute"><div class="ch">${T0.n} <span class="pips" style="--c:#f2c94c">${TIERS.map((x,i)=>`<i class="${i<t?'on':''}"></i>`).join('')}</span></div><small>Up to ${cap} bees. Honey x${T0.mul}${nx?` · Next: ${nx.cap} bees, x${nx.mul}`:''}</small><div class="r">${nx?btn('upg','',`Upgrade ${coinSVG} ${tcost(nx)}`,S.coins<tcost(nx),'dl cb'):'<small>Fully upgraded!</small>'}</div></div>`;
+ h+=`<div class="cute honeycard"><div class="jarbox"><div class="jfill" id="jf" style="background:${hcol(hkk)}"></div><div class="jshine"></div></div><div class="grow"><b>${short(hkk)}</b><small><span id="eta"></span></small><span class="meter"><i style="width:${Math.round(h0.b/cap*100)}%;background:#f6c744"></i></span>${h0.b<cap?btn('bees','',`More bees ${coinSVG} ${beeCost(h0)}`,S.coins<beeCost(h0),'dl cb'):''}</div></div>`;
+ h+=`<div class="cute"><div class="ch">Forage flowers <span class="pips" style="--c:#f2b84b">${Array.from({length:sl},(_,i)=>`<i class="${i<h0.f.length?'on':''}"></i>`).join('')}</span></div><div class="r">${WFL().filter(pcw).map(k=>btn('fl',k,`${flowerIcon(k,11)} ${F[k].n}`,false,'fb'+(h0.f.includes(k)?' on':''))).join('')}</div></div>`;
+ h+=`<div class="cute"><div class="ch">${crownSVG} Queens <span class="pips" style="--c:#f2c94c">${[0,1,2,3].map(i=>`<i class="${i<S.queen?'on':''}"></i>`).join('')}</span></div><div class="r">${S.queen<4?btn('queen','',`Breed ${coinSVG} ${QC[S.queen]}`,S.coins<QC[S.queen],'dl cb'):'<small>Fully bred!</small>'}</div></div>`;
+ return h+close;
+}
+const weedSVG='<svg viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="3" y="3" width="2" height="5" fill="#4f8a4a"/><rect x="0" y="4" width="3" height="3" fill="#6aa85a"/><rect x="5" y="4" width="3" height="3" fill="#6aa85a"/><rect x="1" y="1" width="2" height="3" fill="#6aa85a"/><rect x="5" y="0" width="2" height="4" fill="#4f8a4a"/><rect x="3" y="0" width="1" height="2" fill="#6aa85a"/></svg>';
+const deadSVG='<svg viewBox="0 0 7 11" shape-rendering="crispEdges"><rect x="3" y="4" width="1" height="7" fill="#8b7a52"/><rect x="1" y="3" width="3" height="2" fill="#a8905a"/><rect x="3" y="2" width="3" height="2" fill="#a8905a"/><rect x="1" y="8" width="2" height="1" fill="#8b7a52"/></svg>';
+const weedRow=b=>{const w=W(b);return w.length?`<div class="cute"><div class="ch">Weeds (${w.length}) </div><div class="r">${w.map((x,i)=>`<button class="wd" data-a="pull" data-g="${i}" aria-label="Pull weed">${weedSVG}</button>`).join('')}</div></div>`:''};
+const replantCard=b=>rpc===pop.i?`<div class="cute"><div class="ch">Replant this bed?</div><div class="duo">${btn('rgo','','Yes, replant',false,'bad2')}${btn('rno2','','Keep it',false,'dl')}</div></div>`:`<div class="cute"><div class="ch">Change flower?</div><div class="duo">${btn('replant','','Replant',false,'yb')}</div></div>`;
+function bedHTML(){
+ const b=S.beds[pop.i];
+ if(!b)return `<div class="pt"><div class="pic bob">${soilSVG}</div><div><h2>New bed</h2></div></div><div class="plot">${lockSVG}</div><div class="cute"><div class="ch">${S.beds.length} of ${BC} beds</div><span class="meter"><i style="width:${S.beds.length/BC*100}%;background:#8fcf9a"></i></span><div class="duo">${btn('buyb','',`Buy bed ${coinSVG} ${bcost()}`,S.beds.length>=BC||S.coins<bcost(),'dl cb')}</div></div>`+close;
+ const wl=W(b).length;
+ if(b.k&&b.dead)return `<div class="pt"><div class="pic">${deadSVG}</div><div><h2>${F[b.k].n} bed</h2><small>The flowers withered...</small></div></div>`+weedRow(b)+`<div class="cute"><div class="ch">Start over</div><small>${wl?'Pull the weeds first':''}</small><div class="duo">${btn('clear','','Clear bed',false,'yb')}</div></div>`+close;
+ if(!b.k)return `<div class="pt"><div class="pic bob">${soilSVG}</div><div><h2>Empty bed</h2><small>${wl?'Pull the weeds first':''}</small></div></div>`+weedRow(b)+`<div class="seeds">${WFL().slice(0,S.unl).map(k=>{const own=S.beds.some(x=>x.k===k);return `<button class="pack" data-a="seed" data-g="${k}"${S.coins<F[k].c||wl||own?' disabled':''} style="--c:${F[k].col}"><span class="pf">${flowerIcon(k,22)}</span><b>${F[k].n}</b><small>${own?'planted here':'honey '+F[k].p}</small><span class="pr">${coinSVG}${F[k].c}</span></button>`}).join('')}${S.unl<6?`<div class="pack lock">${lockSVG}<small>More seeds soon</small></div>`:''}</div>`+close;
+ const n=nb(b);
+ return `<div class="pt">${b.w>0?'<span class="rain"><i></i><i></i><i></i></span>':''}${b.f>0?'<span class="spark"><i></i><i></i></span>':''}<div class="pic sway">${flowerIcon(b.k,34)}</div><div><h2>${F[b.k].n}</h2><div class="pips big" style="--c:${F[b.k].col}">${[0,1,2,3,4].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</div><small id="bs"></small></div><div class="face" id="fc" data-l="g">${faceSVG('g')}${faceSVG('y')}${faceSVG('r')}</div></div>`
+  +`<div class="cute"><div class="mrow"><span>Growth</span><span class="meter"><i id="grb" style="background:#8fd4ae"></i></span></div><div class="mrow"><span>Water</span><span class="meter"><i id="wtb" style="background:#8ec5e8"></i></span></div><div class="mrow"><span>Fertilizer</span><span class="meter"><i id="ftb" style="background:#f2d56b"></i></span></div><div class="warn" id="dw"></div><div class="duo">${btn('water','','Water',b.w>=WCAP-1,'bw')}${btn('fert','',`Fertilize ${coinSVG} 25`,S.coins<25||b.f>=FCAP-1,'bf cb')}</div></div>`+weedRow(b)+replantCard(b)+close;
+}
+function farmsHTML(){
+ return `<div class="ttl" style="text-align:center;margin-bottom:8px">Honey Farms</div>`+WORLDS.map((w,i)=>{
+  const own=i<S.own,here=i===S.cw,next=i===S.own,pm=i>0&&maxed(i-1);
+  const sw=`<span class="fsw" style="background:linear-gradient(135deg,${w.g[0]} 50%,${w.g[1]} 50%)"></span>`;
+  let act='',note='';
+  if(here)act='<span class="tag gold">you are here</span>';
+  else if(own)act=btn('travel',i,'Visit',false,'dl');
+  else if(next&&pm)act=btn('buyfarm',i,`Buy ${coinSVG} ${w.cost.toLocaleString()}`,S.coins<w.cost,'dl cb');
+  else act=`<span class="tag">locked</span>`;
+  if(next&&!pm){const pw=worldOf(i-1);note=`<small>Buy every hive (${pw.hives.length}/${HC}) and every bed (${pw.beds.length}/${BC}) on ${WORLDS[i-1].n} first</small>`}
+  return `<div class="row2${own||(next&&pm)?'':' lockd'}">${sw}<div class="grow"><b>${w.n}</b><div class="fli">${own?w.fl.map(k=>flowerIcon(k,9)).join(''):'<span class="fq">? ? ? ? ? ?</span>'}</div>${note}</div>${act}</div>`}).join('');
+}
+function farmHTML(){
+ const w=WORLDS[pop.i],cc=['#f7a8be','#f2b84f','#8fd4ae','#b79be0','#8ec5e8'];
+ const conf='<div class="conf">'+Array.from({length:18},(_,i)=>`<i style="left:${(i*37)%96}%;background:${cc[i%5]};animation-delay:${((i*13)%15)/10}s"></i>`).join('')+'</div>';
+ return `${conf}<div class="lyl"><div class="bigtxt">Welcome to</div><h2>${w.n}</h2><div class="bob" style="display:flex;gap:8px;justify-content:center;margin:10px 0">${w.fl.map(k=>flowerIcon(k,22)).join('')}</div><div class="r" style="justify-content:center">${btn('close','',"Let's go!",false,'dl')}</div></div>`;
+}
+function recipeHTML(){
+ const k=pop.k,[a,b]=k.split('+'),cc=['#f7a8be','#f2b84b','#8fd4ae','#b79be0','#8ec5e8'];
+ const conf='<div class="conf">'+Array.from({length:18},(_,i)=>`<i style="left:${(i*37)%96}%;background:${cc[i%5]};animation-delay:${((i*13)%15)/10}s"></i>`).join('')+'</div>';
+ return `${conf}<div class="lyl"><div class="bigtxt">New recipe!</div><div style="display:flex;gap:16px;justify-content:center;margin:10px 0" class="bob">${flowerIcon(a,32)}${flowerIcon(b,32)}</div><h2>${RMAP[k]}</h2><small style="display:block;margin-bottom:10px">Clients may ask for this now</small><div class="r" style="justify-content:center">${btn('close','','Yum!',false,'dl')}</div></div>`}
+function pauseHTML(){return pconf?`<h2>Start over?</h2><div class="empty">Your whole farm will be erased.</div><div class="stack">${btn('restart','','Yes, restart',false,'bad2')}${btn('rno','','Keep playing',false,'dl')}</div>`:`<h2>Paused</h2><div class="stack">${btn('resume','','Resume',false,'dl')}${btn('rask','','Restart',false,'yb')}${btn('quit','','Quit to title',false,'pk2')}</div>`}
+const popHTML=()=>!pop?'':pop.t==='pause'?pauseHTML():pop.t==='recipe'?recipeHTML():pop.t==='farm'?farmHTML():pop.t==='menu'?menuHTML():pop.t==='qc'?qcHTML():pop.t==='loyal'?loyalHTML():pop.t==='hive'?hiveHTML():bedHTML();
+function render(){
+ if(!pop||pop.t!=='bed'||pop.i!==rpc)rpc=-1;
+ {const w=S.clients.filter(c=>c.state==='order').length+Object.values(S.WS).reduce((a,x)=>a+(x.clients||[]).filter(c=>c.state==='order').length,0);if(pop&&pop.t==='menu'&&mtab==='orders')ping=false;if(pop&&pop.t==='menu'&&mtab==='reviews')S.rev.forEach(r=>r.new=false);$('ob').textContent=w?`Menu (${w})`:'Menu';$('ob').className=ping?'ping':''}
+ const m=$('pop');m.hidden=!pop;$('sheet').dataset.tab=!pop?'':pop.t==='menu'?mtab:pop.t==='qc'?(qtab==='candle'?'candle':'qc'):(pop.t==='recipe'||pop.t==='farm')?'loyal':(pop.t==='loyal'||pop.t==='pause'||pop.t==='hive'||pop.t==='bed')?pop.t:'';
+ if(pop){const h=popHTML();if(m._h!==h){m._h=h;$('sheet').innerHTML=h}}else m._h='';
+ {const hd=$('hud'),c=Math.floor(S.coins),sig=''+c;if(hd._s!==sig){hd._s=sig;hd.innerHTML=coinSVG+'<span>'+c.toLocaleString()+'</span>'}}
+ upd();
+}
+const mm=v=>{const q=Math.ceil(v);return`${q/60|0}:${String(q%60).padStart(2,'0')}`};
+const pmPos=()=>{const ph=(performance.now()/1000*.75)%2;return ph<1?ph:2-ph};
+function startPm(){pmOn=true;(function f(){const e=$('pm');if(!e||cm.step!=='pour'||!pop||pop.t!=='qc'){pmOn=false;return}e.style.left=(pmPos()*100)+'%';requestAnimationFrame(f)})()}
+function upd(){
+ if(cm.step==='pour'&&pop&&pop.t==='qc'&&qtab==='candle'&&!pmOn)startPm();
+ const T=(id,x)=>{const e=$(id);if(e)e.textContent=x};
+ document.querySelectorAll('.tb').forEach(e=>{const c=S.clients.find(x=>x.id==e.dataset.c);if(c)e.firstElementChild.style.width=Math.max(0,100*(1-c.t/900))+'%'});
+ document.querySelectorAll('.cd').forEach(e=>{const c=S.clients.find(x=>x.id==e.dataset.c);if(c)e.textContent=mm(c.t)});
+ document.querySelectorAll('.qp').forEach(e=>{const p=Math.round(qual(e.dataset.k)*100);e.textContent=p+'%';e.dataset.l=p>=85?'g':p>=65?'y':'r'});
+ document.querySelectorAll('.mkb').forEach(e=>{e.style.width=Math.min(100,(S.mk[e.dataset.k]||0)/e.dataset.d*100)+'%'});
+ document.querySelectorAll('.sv').forEach(e=>e.textContent=sv(e.dataset.k)*e.dataset.n);
+ if(!pop)return;
+ if(pop.t==='qc'&&S.q[qsel]&&$('qf')){const q=S.q[qsel],p=Math.round(qual(qsel)*100),f=$('qf');T('qpb',p+'%');f.style.width=p+'%';f.style.background=p>=85?'#8fd4ae':p>=65?'#f2d56b':'#f28ba5';$('cl').style.opacity=q.c*.75;$('sf').style.width=(1-q.c)*100+'%';T('st',q.c<=.002?'Settled':mm(q.c*SETTLE)+' · +'+Math.round(30*q.c)+'%');const pt=Math.round(Math.max(.05,1-.35*q.w-.4*q.b)*100),g=$('qg');if(g)g.style.width=pt+'%'}
+ if(pop.t==='hive'){const h=S.hives[pop.i];if(h){{const r=rate(h);T('eta',r>0?'Next jar in '+mm((1-h.p)/r):'')}const jf=$('jf');if(jf)jf.style.height=Math.round(h.p*100)+'%'}}
+ if(pop.t==='bed'){const b=S.beds[pop.i];if(b&&b.k){const n=nb(b),st=(id,v)=>{const e=$(id);if(e)e.style.width=v+'%'};
+  T('bs',n<1?'Seedling':`${n} of 5 in bloom`);st('grb',b.g>=5?100:(b.g%1)*100);st('wtb',Math.min(100,b.w/WCAP*100));st('ftb',Math.min(100,b.f/FCAP*100));
+  const fc=$('fc');if(fc)fc.dataset.l=b.h>=.8?'g':b.h>=.55?'y':'r';const dw=$('dw');if(dw){if(!b.dead&&b.w<=0){dw.style.display='block';dw.textContent='Thirsty! Wilts away in '+mm(Math.max(0,DRY_DIE-(b.dry||0)))}else dw.style.display='none'}}}
+}
+document.body.onclick=e=>{
+ if(e.target===$('pop')){pop=null;render();return}
+ const b=e.target.closest('[data-a]');if(!b||b.disabled)return;A[b.dataset.a](b.dataset.g);render();save()};
+
+function tick(){const now=Date.now(),dt=Math.max(0,(now-S.last)/1000);S.last=now;if(!(startOn||(pop&&pop.t==='pause'))){advance(dt);
+  if(pending.length){const n=pending.length;msg(n===1?(pendCu.has(pending[0])?`${pending[0]} is requesting a custom order!`:pendRef.has(pending[0])?`${pending[0]} read your reviews and wants honey!`:`${pending[0]} wants some honey!`):`${n} new clients want honey!`);pending=[];pendRef.clear();pendCu.clear();ping=true}
+  if(disc.length&&!pop){pop={t:'recipe',k:disc.shift()};ping=false}
+  S.beds.forEach(b=>{if(b.k&&!b.dead){const d=b.dry||0;if(d>DRY_DIE*.6&&!b.n1){b.n1=true;msg(`Your ${F[b.k].n} bed is very thirsty!`)}else if(d===0)b.n1=false}if(b.dead&&!b.n2){b.n2=true;msg(`Your ${F[b.k].n} bed withered.`)}})}render();save()}
+S.hives.forEach(h=>{if(h.f.length>2)h.f=h.f.slice(0,2)});
+Object.keys(S.stock).forEach(k=>{if(RMAP[k]&&S.stock[k]>0)S.rcp[k]=1});S.hives.forEach(h=>{const k=key(h.f);if(RMAP[k])S.rcp[k]=1});
+const okReq=k=>{const b=blend(k);return (b.length<=1||(isC(k)?b.length<=2:!!RMAP[key(b)]))&&b.every(x=>WFL().includes(x))};
+SW=S.cw;Object.values(S.WS).forEach(w=>{if(!w.clients)w.clients=[];if(!w.rev)w.rev=[];if(w.ot==null)w.ot=0;if(w.nx==null)w.nx=45});
+S.clients.forEach(c=>{if(!okReq(c.fav)){c.fav=pickBlend();if(c.state==='order')setOrder(c,true)}});
+S.hives.splice(HC).forEach((x,j)=>{S.hives[j%S.hives.length].b+=x.b});
+S.hives.forEach(h=>{const need=TIERS.findIndex(x=>x.cap>=h.b)+1||6;h.tier=Math.max(h.tier||1,need);h.b=Math.min(h.b,TIERS[h.tier-1].cap);h.bed=null});
+Object.keys(S.stock).filter(k=>k.endsWith('*')).forEach(k=>{const pn=k.slice(0,-1),n=S.stock[k]||0;
+ if(n){const q1=S.q[pn],q2=S.q[k],n1=S.stock[pn]||0;
+  if(q2&&!q1)S.q[pn]=q2;else if(q1&&q2){['w','b','c'].forEach(f=>q1[f]=(q1[f]*n1+q2[f]*n)/(n1+n));q1.bs=q1.bs.concat(q2.bs).slice(0,10);q1.ws=q1.ws.concat(q2.ws).slice(0,10)}
+  S.stock[pn]=n1+n}
+ delete S.stock[k];delete S.q[k]});
+if(!S.qp){S.qp=1;const oq=S.queen||0;Object.values(S.WS).forEach(w=>w.queen=0);if(S.cw===0)S.queen=oq;else{S.queen=0;if(S.WS[0])S.WS[0].queen=oq}}
+if(!S.sp){S.sp=1;const cur=S.stock,cq=S.q;S.stock={};S.q={};Object.keys(cur).forEach(k=>{if(!(cur[k]>0))return;const a=blend(k);let i=WORLDS.findIndex(w=>a.length&&a.every(x=>w.fl.includes(x)));let st=S.stock,qq=S.q;if(i>=0&&i!==S.cw&&S.WS[i]){const w=S.WS[i];st=w.stock||(w.stock={});qq=w.q||(w.q={})}st[k]=cur[k];if(cq[k])qq[k]=cq[k]})}
+S.clients.forEach(c=>{c.fav=c.fav.replace('*','')});S.rev.forEach(r=>{r.key=(r.key||'').replace('*','')});
+const away=Math.min(28800,Math.max(0,(Date.now()-S.last)/1000)),made=advance(away,true);S.last=Date.now();
+{const nn=pending.length,wt=nn?` ${nn} new client${nn>1?'s want':' wants'} honey!`:'';pending=[];
+ if(away>60)welcome=`Welcome back! While you were away (${Math.round(away/60)} min), your hives made ${made} jar${made===1?'':'s'}.`+wt;else if(nn)welcome=wt.trim()}
+setInterval(tick,1000);
+
+const cv=$('c'),g=cv.getContext('2d');
+const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.floor(x),Math.floor(y),w,h)};
+const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const mix=a=>{const c=a.map(k=>rgb(F[k].col));return'rgb('+[0,1,2].map(i=>Math.round(c.reduce((s,x)=>s+x[i],0)/c.length)).join(',')+')'};
+let L,CW,CH,G=[];
+const PAL=(c)=>({p:c,l:mix2(c,'#ffffff',.5),d:mix2(c,'#7a5a6a',.35),w:mix2(c,'#cdbba2',.65)});
+function mix2(a,b,f){const x=rgb(a),y=rgb(b);return'rgb('+x.map((v,i)=>Math.round(v+(y[i]-v)*f)).join(',')+')'}
+KEYS.forEach(k=>F[k].pal=PAL(F[k].col));
+F.sun.ctr=['#9a6a42','#6e4a30'];F.orange.ctr=['#f6a04d','#e08a30'];
+const PAT={
+ wild:['p..p..p','.p.p.p.','..ppp..','pppcppp','..ppp..','.p.p.p.','p..p..p'],
+ clover:['..ppp..','.llppp.','lpppppp','pppppdp','ppppddp','.pdddp.','..ddd..'],
+ sun:['..ppp..','.ppppp.','ppcccpp','ppcecpp','ppcccpp','.ppppp.','..ppp..'],
+ lilac:['...p...','..plp..','..pdp..','.plpdp.','.pdplp.','plpdplp','.pdplp.'],
+ lav:['...p...','..pdp..','...p...','..lpd..','...p...','..pdp..','...p...'],
+ orange:['.ww.ww.','wwwwwww','wwwcwww','wwcecww','wwwcwww','.wwwww.','..www..'],
+ blossom:['.pp.pp.','ppppppp','pplclpp','ppppppp','.ppdpp.','..ppp..','...d...'],
+ tulip:['.p.p.p.','.ppppp.','ppplppp','ppppppp','.ppppp.','..ppp..','...d...'],
+ rose:['..ppp..','.pdddp.','pdpppdp','pdpdpdp','pdpppdp','.pdddp.','..ppp..'],
+ bell:['..ppp..','.ppppp.','.plppp.','ppppppp','ppppppp','p.ppp.p','...c...'],
+ star:['...p...','...p...','ppplppp','.ppcpp.','..ppp..','.pp.pp.','pp...pp'],
+ cluster:['.p..p..','pdp.pdp','.p.pl.p','pl.p.pd','.p.pdp.','pdp.p..','.p.p...'],
+ lily:['...l...','..lpl..','.lpppl.','lppcppl','pppppdp','dpppppd','.ddddd.'],
+ iris:['.p.p.p.','pppdppp','.ppdpp.','ppplppp','pdpppdp','.d.p.d.','...p...'],
+ cattail:['...e...','..eee..','..eee..','..eee..','..eee..','...p...','...p...'],
+ poppy:['.ppppp.','ppppppp','ppeeepp','ppecepp','ppeeepp','ppppppp','.ppppp.'],
+ trumpet:['.p...p.','.pp.pp.','.ppppp.','..ppp..','..plp..','..ddd..','...d...'],
+ orchid:['.p.d.p.','ppplppp','p.ppp.p','.pdcdp.','..ppp..','.p.p.p.','...d...']
+};
+const LEAF={lav:['#b4d3a6','#a2c594'],orange:['#4f9f6d','#3f8a5a']};
+function flower(k,x,y,w,wilt){
+ const pal=F[k].pal,ct=F[k].ctr||['#f2b84b','#d9942e'],pt=PAT[F[k].pat||k],y0=y+(wilt?2:0),lf=LEAF[k]||['#8fcf9a','#7fbf8a'];
+ R(x+3,y0+7,1,4,lf[0]);
+ if(k==='clover'){R(x,y0+8,3,2,lf[0]);R(x+4,y0+8,3,2,lf[1]);R(x+1,y0+9,1,1,'#b7e6b8')}
+ else{R(x+1,y0+9,2,1,lf[0]);R(x+4,y0+8,2,1,lf[1]);if(k==='orange'){R(x+1,y0+8,1,1,lf[1]);R(x+5,y0+9,1,1,lf[0])}}
+ if(k==='orange'){R(x+4,y0+9,3,3,wilt?'#d9b88f':'#f2a03d');R(x+4,y0+9,1,1,'#ffd08a')}
+ for(let j=0;j<7;j++)for(let i=0;i<7;i++){const ch=pt[j][i];if(ch==='.')continue;
+  R(x+i+w,y0+j,1,1,ch==='c'?ct[0]:ch==='e'?ct[1]:ch==='w'?(wilt?pal.w:'#fffaf4'):wilt?pal.w:pal[ch])}
+}
+function layout(){
+ const a=$('area'),land=a.clientWidth/a.clientHeight>=1.15;
+ CW=land?330:180;CH=land?162:282;cv.width=CW;cv.height=CH;
+ const sc=Math.min(a.clientWidth/CW,a.clientHeight/CH);cv.style.width=CW*sc+'px';cv.style.height=CH*sc+'px';
+ L=land?{land,hp:i=>[9+i*78,4,78,92],bx:i=>4+(i%6)*54,by:i=>104+(i/6|0)*56}:{land,hp:i=>[6+(i%2)*84,12+(i>>1)*80,84,76],bx:i=>6+(i%3)*58,by:i=>172+(i/3|0)*56};
+ let sd=12345;const rnd=()=>(sd=(sd*1103515245+12345)&0x7fffffff)/0x7fffffff;
+ G=[];for(let i=0,n=Math.floor(CW*CH/220);i<n;i++)G.push([Math.floor(rnd()*(CW-4))+1,Math.floor(rnd()*(CH-4))+2,rnd()*6.28,i%3]);
+}
+addEventListener('resize',layout);layout();new ResizeObserver(layout).observe($('area'));
+const ENT=[];
+const OFF=[[0,1],[9,0],[4,11]],CYC=240;
+const cp=(bi,c)=>[L.bx(bi)+1+(c%3)*16,L.by(bi)+6+(c/3|0)*22];
+const fpos=(bi,c,m)=>{const[x,y]=cp(bi,c);return[x+OFF[m][0]+3,y+OFF[m][1]+3]};
+const outline=(x,y,w,h)=>{R(x,y,w,1,'#fff');R(x,y+h-1,w,1,'#fff');R(x,y,1,h,'#fff');R(x+w-1,y,1,h,'#fff')};
+function soil(i,bx,by,wet){
+ R(bx,by,48,52,'#5e3d27');R(bx+1,by+1,46,50,'#7d5336');R(bx,by,48,1,'#93684a');R(bx,by,1,52,'#93684a');
+ const rA=wet?'#563726':'#7f5538',rB=wet?'#42291b':'#6a422b',rC=wet?'#664330':'#92673f';
+ for(let y=2;y<50;y+=4){R(bx+2,by+y,44,1,rC);R(bx+2,by+y+1,44,1,rA);R(bx+2,by+y+2,44,2,rB)}
+ for(let c=0;c<5;c++){const[px,py]=cp(i,c);R(px+4,py+17,8,1,wet?'#5a3b28':'#9a6e4c');R(px+3,py+18,10,2,wet?'#3a2518':'#563623')}
+}
+const outline2=(x,y,w,h)=>{[[x,y],[x+w-4,y],[x,y+h-1],[x+w-4,y+h-1]].forEach(([a,b])=>R(a,b,4,1,'#a3cf96'));[[x,y+1],[x+w-1,y+1],[x,y+h-4],[x+w-1,y+h-4]].forEach(([a,b])=>R(a,b,1,3,'#a3cf96'))};
+function drawHive(h,i,t){
+ const[px,py,pw,ph]=L.hp(i),cx=Math.floor(px+pw/2),gy=py+ph-9,T=h.tier||1,col=mix(h.f);
+ const W='#d9aa78',WD='#b58757',WL='#e8c9a0',DK='#7a5a48';
+ R(cx-pw/2+8,gy+1,pw-16,3,'rgba(100,140,100,.28)');
+ let ex=cx,ey=gy-3;
+ if(T<=2){
+  const n=T===1?3:4,ws=T===1?[14,24,32]:[16,28,38,46];
+  ws.forEach((w,k)=>{const y=gy-8*(n-k);R(cx-w/2,y,w,8,k%2?'#eebd55':'#f6d27a');R(cx-w/2,y+7,w,1,'#d9a43f');R(cx-w/2+2,y+1,2,5,'rgba(255,255,255,.35)');R(cx+w/2-3,y+1,2,6,'rgba(150,100,30,.18)')});
+  const top=gy-8*n;R(cx-3,top-3,6,4,'#eebd55');R(cx-1,top-5,2,3,'#f6d27a');
+  R(cx-ws[1]/2,gy-8*(n-1)+5,ws[1],2,col);
+  const dw=T===1?6:8;R(cx-dw/2,gy-7,dw,7,DK);R(cx-dw/2+1,gy-8,dw-2,1,DK);
+  if(T===1){const fy=gy-15;R(cx-6,fy,2,3,'#5a4040');R(cx+4,fy,2,3,'#5a4040');R(cx-9,fy+4,3,2,'#f7a8be');R(cx+6,fy+4,3,2,'#f7a8be')}
+  else{[-30,30].forEach((o,j)=>{R(cx+o,gy-4,1,4,'#8fcf9a');R(cx+o-1,gy-6,3,2,j?'#f7c6d8':'#f7a8be');R(cx+o,gy-7,1,1,'#f2b84b')})}
+ }else{
+  const nbx=T-1,bh=T===3?14:T===4?12:T===5?12:10,bw=[42,46,52,60][T-3],y0=gy-5;
+  R(cx-bw/2-2,y0,bw+4,3,'#8a6a4a');R(cx-bw/2+2,gy-2,3,2,'#6a4a30');R(cx+bw/2-5,gy-2,3,2,'#6a4a30');
+  if(T>=4){R(cx-bw/2-4,gy-1,bw+8,3,'#b8aca0');R(cx-bw/2-4,gy-1,bw+8,1,'#d4cabf')}
+  for(let k=0;k<nbx;k++){const y=y0-bh*(k+1);
+   R(cx-bw/2,y,bw,bh,W);R(cx-bw/2,y,bw,1,WL);R(cx-bw/2,y+bh-1,bw,1,WD);R(cx+bw/2-2,y,2,bh,WD);R(cx-bw/2,y,2,bh,WL);
+   R(cx-7,y+Math.floor(bh/2)-1,14,2,DK);
+   if(T>=5)R(cx-bw/2+2,y+2,bw-4,1,col);
+   if(T>=6){R(cx-bw/2+6,y+3,4,bh-6,'#ffe9a6');R(cx+bw/2-10,y+3,4,bh-6,'#ffe9a6');R(cx-bw/2+6,y+3,4,1,'#fff6d6')}}
+  const top=y0-bh*nbx,rw=bw+8;
+  R(cx-rw/2,top-3,rw,3,col);R(cx-rw/2+4,top-6,rw-8,3,col);R(cx-rw/2+8,top-9,rw-16,3,col);R(cx-rw/2+13,top-11,rw-26,2,col);
+  R(cx-rw/2,top-3,rw,1,'rgba(255,255,255,.4)');R(cx-bw/2,top,bw,1,'rgba(0,0,0,.2)');
+  if(T>=6)R(cx-rw/2,top-3,rw,1,'#f2c94c');
+  R(cx-8,y0-3,16,2,DK);R(cx-10,y0-1,20,2,WD);
+  ex=cx;ey=y0-2;
+  if(T>=4){for(let j=0;j<5;j++){R(cx-bw/2-3,y0-j*6-2,1,5,'#8fcf9a');R(cx-bw/2-4,y0-j*6-3,1,1,'#7fbf8a');if(j%2)R(cx-bw/2-5,y0-j*6-1,2,2,'#f7a8be')}}
+  if(T>=5){R(cx+bw/2+5,y0-20,1,22,WD);R(cx+bw/2+1,y0-20,5,1,WD);const fk=Math.sin(t*5+i)>0?'#f2c94c':'#ffe08a';R(cx+bw/2,y0-19,3,4,fk);R(cx+bw/2-1,y0-19,5,1,DK);
+   R(cx-1,top-18,1,8,WD);R(cx,top-18+(Math.sin(t*3)>0?0:1),6,3,col)}
+  if(T>=6){R(cx+bw/2-14,top-14,5,8,'#9a8f84');R(cx+bw/2-15,top-15,7,2,'#7a6f64');
+   for(let j=0;j<3;j++){const pp=(t*.5+j/3)%1;g.globalAlpha=(1-pp)*.8;R(cx+bw/2-13+Math.sin(t*2+j)*2,top-18-pp*18,3,3,'#fff');g.globalAlpha=1}}
+ }
+ R(cx-16,gy+5,32,2,'#e9dccb');R(cx-16,gy+5,Math.floor(32*h.p),2,'#f2b84b');
+ return [ex,ey];
+}
+function draw(ms){
+ const t=ms/1000;
+ const WD0=WORLDS[S.cw];
+ for(let y=0;y<CH/10;y++)for(let x=0;x<CW/10;x++)R(x*10,y*10,10,10,(x+y)%2?WD0.g[0]:WD0.g[1]);
+ const GC=WD0.t;
+ G.forEach(([x,y,ph,c])=>{const sw=Math.sin(t*1.5+ph),d=sw>.4?1:sw<-.4?-1:0,col=GC[c];R(x+1,y+1,1,2,col);R(x,y+2,1,1,col);R(x+2,y+2,1,1,col);R(x+1+d,y,1,1,col);R(x+d,y+1,1,1,col)});
+ for(let i=0;i<BC;i++){const bx=L.bx(i),by=L.by(i);
+  if(i>=S.beds.length){R(bx,by,48,52,'#c3dcb6');R(bx+1,by+1,46,50,'#cde3c1');
+   if(i===S.beds.length){R(bx+22,by+20,4,12,'#9cbf90');R(bx+18,by+24,12,4,'#9cbf90')}continue}
+  const b=S.beds[i],n=nb(b),dead=!!b.dead;soil(i,bx,by,b.w>0);
+  if(b.k){R(bx+2,by+2,44,2,dead?'#b8a98a':F[b.k].col);
+   const shown=dead?Math.min(5,Math.floor(b.g||0)):Math.min(5,n+1);
+   for(let c=0;c<shown;c++){const[px,py]=cp(i,c);
+    if(dead){for(let m=0;m<3;m++){const x=px+OFF[m][0],y=py+OFF[m][1];R(x+3,y+4,1,7,'#8b7a52');R(x+1,y+5,2,1,'#8b7a52');R(x+1,y+3,3,2,'#a8905a');R(x+3,y+2,3,2,'#a8905a')}continue}
+    if(c>=n){const hh=1+Math.floor((b.g%1)*4);R(px+8,py+17-hh,1,hh,'#8fcf9a');R(px+6,py+16-hh,2,1,'#8fcf9a');R(px+9,py+15-hh,2,1,'#7fbf8a');continue}
+    for(let m=0;m<3;m++){const w=Math.sin(t*2+c+m+i)>.75?1:0;flower(b.k,px+OFF[m][0],py+OFF[m][1],w,b.h<.55)}}
+   if(!dead&&b.w<=0&&Math.floor(t*2)%2===0){R(bx+42,by+6,1,1,'#8ec5e8');R(bx+41,by+7,3,2,'#8ec5e8');R(bx+40,by+9,5,3,'#8ec5e8');R(bx+41,by+12,3,1,'#8ec5e8');R(bx+41,by+9,1,2,'#fff')}}
+  (b.wd||[]).forEach(w=>{const x=bx+w.x,y=by+w.y;R(x+2,y+2,2,4,'#4f8a4a');R(x,y+3,2,3,'#6aa85a');R(x+4,y+3,2,3,'#6aa85a');R(x+1,y,1,3,'#6aa85a');R(x+4,y+1,1,2,'#4f8a4a')});
+  if(pop&&pop.t==='bed'&&pop.i===i)outline(bx-1,by-1,50,54);
+ }
+ for(let i=0;i<HC;i++){const[px,py,pw,ph]=L.hp(i);
+  if(i>=S.hives.length){R(px+2,py+2,pw-4,ph-4,'rgba(150,195,140,.22)');outline2(px+2,py+2,pw-4,ph-4);
+   if(i===S.hives.length){const cx=px+pw/2,cy=py+ph/2;R(cx-2,cy-9,4,18,'#9cbf90');R(cx-9,cy-2,18,4,'#9cbf90')}continue}
+  ENT[i]=drawHive(S.hives[i],i,t);
+  if(pop&&pop.t==='hive'&&pop.i===i)outline(px,py,pw,ph);
+ }
+ const BI={};WFL().forEach(k=>{BI[k]=S.beds.map((e,j)=>e.k===k&&nb(e)>0?j:-1).filter(j=>j>=0)});
+ S.hives.forEach((h,i)=>{const[hx,hy]=ENT[i]||[0,0],nbees=Math.min(40,Math.ceil(h.b/5));
+  for(let b=0;b<nbees;b++){
+   const k=h.f[b%h.f.length],B=BI[k];if(!B||!B.length)continue;
+   const bi=B[(i*7+b*3)%B.length],[fx0,fy0]=fpos(bi,(i+b)%nb(S.beds[bi]),(i*3+b)%3),fx=fx0+((i*5+b*3)%5-2),fy=fy0+((b*7+i)%3-1),sd=i*3+b,ph=(t+(i*37+b*61))%CYC;
+   let bx,by;
+   if(ph<8||(ph>=188&&ph<196)){const f=ph<8?ph/8:1-(ph-188)/8;bx=hx+(fx-hx)*f+Math.sin(t*9+sd)*1.2;by=hy+(fy-hy)*f-Math.sin(f*Math.PI)*8+Math.cos(t*8+sd)}
+   else if(ph>=196){const a=t*1.5+sd;bx=hx+Math.cos(a)*(10+b%7);by=hy-4+Math.sin(a*1.2)*(6+b%4)}
+   else{bx=fx+Math.sin(t*.8+sd)*.8;by=fy-1+Math.cos(t*.7+sd)*.5}
+   R(bx,by,2,2,'#f2c94c');R(bx,by,1,1,'#7a6a5a');R(bx+1,by-1,1,1,'rgba(255,255,255,.9)')}
+ });
+ requestAnimationFrame(draw);
+}
+cv.addEventListener('click',e=>{
+ const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*CW,y=(e.clientY-r.top)/r.height*CH;
+ for(let i=0;i<BC;i++){const bx=L.bx(i),by=L.by(i);if(x>=bx&&x<=bx+48&&y>=by&&y<=by+52){pop={t:'bed',i};render();return}}
+ for(let i=0;i<HC;i++){const[px,py,pw,ph]=L.hp(i);if(x>=px&&x<=px+pw&&y>=py&&y<=py+ph){pop={t:'hive',i};render();return}}
+});
+render();requestAnimationFrame(draw);
+function resetGame(){S=fresh();SW=0;skin();S.q={};S.up={f:false,s:false};S.rev=[];S.rid=1;S.unl=2;S.last=Date.now();S.clients=[];pending=[];ping=false;pop=null;mtab='stock';msel=null;qsel=null;save();msg('A fresh start!')}
+const sc=$('sc'),sg=sc.getContext('2d');
+const SR=(x,y,w,h,c)=>{sg.fillStyle=c;sg.fillRect(Math.floor(x),Math.floor(y),w,h)};
+$('ttl2').innerHTML='Honey Babies'.split('').map((ch,i)=>ch===' '?'<span class="sp"></span>':`<span style="animation-delay:${i*.09}s">${ch}</span>`).join('');
+const sbee=(x,y,f,d)=>{SR(x,y,6,4,'#f6c744');SR(x+1,y,1,4,'#4a3b3b');SR(x+3,y,1,4,'#4a3b3b');SR(d>0?x+5:x,y+1,1,1,'#fff');SR(x+1,y-2+f,2,2,'rgba(255,255,255,.9)');SR(x+3,y-2+f,2,2,'rgba(255,255,255,.9)')};
+function sdraw(ms){
+ if(!startOn)return;
+ const t=ms/1000,oy=Math.round(Math.sin(t*2));
+ ['#cfe9f7','#d9eefa','#e4f3f8','#eef7f1'].forEach((c,i)=>SR(0,i*28,160,28,c));
+ SR(122,10,16,16,'#fff2b8');SR(120,12,20,12,'#fff2b8');SR(124,8,12,20,'#fff2b8');
+ [[10,18,0],[84,34,1]].forEach(([x,y,i])=>{const cx=((x+t*4*(i+1))%200)-30;SR(cx,y,26,6,'#fff');SR(cx+4,y-4,14,4,'#fff');SR(cx+14,y-2,10,3,'#fff')});
+ for(let x=0;x<160;x++)SR(x,96+Math.sin(x/16)*4,1,50,'#bfe5c6');
+ for(let y=0;y<4;y++)for(let x=0;x<16;x++)SR(x*10,112+y*10,10,10,(x+y)%2?'#d3eec8':'#cbe9c0');
+ for(let i=0;i<46;i++){const x=(i*53)%152+3,y=114+(i*29)%34,d=Math.sin(t*1.5+i)>.4?1:0;SR(x+1,y+1,1,2,'#a9d99a');SR(x,y+2,1,1,'#a9d99a');SR(x+2,y+2,1,1,'#a9d99a');SR(x+1+d,y,1,1,'#a9d99a')}
+ SR(46,111,68,4,'rgba(100,140,100,.3)');
+ [26,42,56,66,72].forEach((w,i)=>{const y=36+i*15+oy,x=80-w/2;SR(x,y,w,14,i%2?'#eebd55':'#f6d27a');SR(x,y+13,w,1,'#d9a43f');SR(x+2,y+2,2,10,'rgba(255,255,255,.35)')});
+ SR(76,28+oy,8,8,'#eebd55');SR(78,26+oy,4,3,'#eebd55');SR(77,29+oy,2,2,'#f6d27a');
+ SR(72,96+oy,16,15,'#7a5a48');SR(74,94+oy,12,2,'#7a5a48');
+ const bl=(t%4)<.15;
+ SR(66,bl?71+oy:68+oy,4,bl?1:5,'#5a4040');SR(90,bl?71+oy:68+oy,4,bl?1:5,'#5a4040');
+ if(!bl){SR(67,68+oy,1,1,'#fff');SR(91,68+oy,1,1,'#fff')}
+ SR(60,76+oy,6,3,'#f7a8be');SR(94,76+oy,6,3,'#f7a8be');
+ SR(76,78+oy,8,1,'#5a4040');SR(75,77+oy,1,1,'#5a4040');SR(84,77+oy,1,1,'#5a4040');
+ [14,34,126,146].forEach((x,i)=>{const col=['#f0a29a','#f7c6d8','#d9b8f0','#f7d154'][i],s=Math.sin(t*2+x)>.5?1:0;
+  SR(x,128,1,10,'#8fcf9a');SR(x-2+s,126,5,1,col);SR(x+s,124,1,5,col);SR(x-1+s,125,3,3,col);SR(x+s,126,1,1,'#f2b84b')});
+ for(let k=0;k<3;k++){const ph=(t*.5+k/3)%1;sg.globalAlpha=1-ph;const x=76+k*10+Math.sin(t*2+k)*3,y=62-ph*40;SR(x+1,y,1,1,'#f28ba5');SR(x+3,y,1,1,'#f28ba5');SR(x,y+1,5,1,'#f28ba5');SR(x+1,y+2,3,1,'#f28ba5');SR(x+2,y+3,1,1,'#f28ba5');sg.globalAlpha=1}
+ for(let i=0;i<5;i++){const a=t*(.9+i*.12)+i*1.3;sbee(80+Math.sin(a)*(52+i*3),62+Math.sin(a*2)*18-i*3,Math.floor(t*14+i)%2,Math.cos(a)>0?1:-1)}
+ requestAnimationFrame(sdraw);
+}
+function showStart(){startOn=true;$('start').hidden=false;let has=false;try{has=!!localStorage.getItem(SK)}catch(e){}$('play').textContent=has?'Continue':'Play';$('ng').hidden=!has;$('ng').textContent='New game';ngc=false;requestAnimationFrame(sdraw)}
+$('play').onclick=()=>{startOn=false;$('start').hidden=true;if(welcome){msg(welcome);welcome=''}};
+$('ng').onclick=()=>{if(!ngc){ngc=true;$('ng').textContent='Tap again to erase your farm';setTimeout(()=>{ngc=false;$('ng').textContent='New game'},3000);return}resetGame();$('play').click()};
+skin();showStart();
+</script></body></html>
